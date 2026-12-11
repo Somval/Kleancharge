@@ -53,7 +53,7 @@ function HeroSlider() {
   return (<>
     <div className="sl-bg" aria-hidden="true">{SLIDES.map((s, n) => <div key={s.title} className={n === i ? 'on' : ''} style={{ backgroundImage: `url(${s.img})` }} />)}</div>
     <div className="wrap x-hero-in">
-      <p className="x-where"><i />Now serving Lekki &amp; Ikeja, Lagos</p>
+      {/* <p className="x-where"><i />Now serving Lekki &amp; Ikeja, Lagos</p> */}
       <div className="sl-copy" key={i}><h1>{SLIDES[i].title}</h1><p className="x-sub">{SLIDES[i].text}</p></div>
       <div className="sl-cta"><Link to="/signup" className="btn btn-gold">Book a charge</Link><Link to="/plans" className="btn sl-ghost">View plans</Link></div>
       <div className="sl-tabs" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onFocus={() => setHold(true)} onBlur={() => setHold(false)}>
