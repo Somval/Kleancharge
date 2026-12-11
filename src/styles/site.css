@@ -1,0 +1,99 @@
+/* ==========================================================
+   KleanCharge — public site refinement (loads after App.css)
+   Mature, editorial: deep forest + cream paper from the app,
+   gold used sparingly, no bounce, no candy gradients.
+   ========================================================== */
+:root{--f9:#0d1a09;--f8:#13240c;--f7:#1a2f10;--f5:#2e5a10;--gold:#b8891a;--gold2:#e0bd5a;--cream:#f2eee2;--paper:#faf7ee;--line:#e4ddc8;--mut:#606b55;--r:14px;--sh:none}
+body{background:var(--paper);font-size:16.5px}
+h1,h2,h3{font-weight:500;letter-spacing:-.02em}
+h1 em{font-style:normal;color:inherit}
+::selection{background:#e0bd5a;color:#13240c}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+/* Eyebrows: quiet, sentence case, with a short gold rule */
+.eyebrow{display:flex;align-items:center;gap:.7rem;text-transform:none;letter-spacing:0;font-size:.9rem;font-weight:600}
+.eyebrow::before{content:"";width:28px;height:2px;background:currentColor;opacity:.8}
+.center-h .eyebrow{justify-content:center}
+
+/* Buttons: solid, squared, no glow */
+.btn{border-radius:10px;padding:.85rem 1.45rem;font-weight:600;transition:background .15s,border-color .15s,color .15s}
+.btn-gold{background:var(--gold2);color:#13240c;box-shadow:none}.btn-gold:hover{transform:none;background:#ecca6c}
+.btn-green{background:var(--f5)}.btn-green:hover:not(:disabled){background:#244a0b}
+.btn-ghost{border:1px solid rgba(255,255,255,.28)}.btn-ghost-d{border:1px solid #cdc4a8;color:var(--f8)}
+
+/* Navigation */
+.nav.solid{background:rgba(13,26,9,.94);box-shadow:none;border-bottom:1px solid rgba(255,255,255,.06)}
+.links{gap:1.9rem;font-size:.9rem}.links a:not(.btn){position:relative;color:#d3dbc4}
+.links a.active:not(.btn){color:#fff}.links a.active:not(.btn)::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:2px;background:var(--gold2)}
+
+/* Hero: the app's splash — a dark photographic stage, not a toy */
+.hero{background:radial-gradient(640px 420px at 82% 45%,rgba(184,137,26,.14),transparent 70%),var(--f9)}
+.hero::before{background:linear-gradient(180deg,transparent 70%,rgba(13,26,9,.9));background-size:auto;mask-image:none}
+.hero-grid{padding:10rem 0 6rem}
+.hero h1,.hero-copy h1{font-size:clamp(2.6rem,5.4vw,4.4rem);font-weight:500;line-height:1.04;max-width:12ch}
+.hero-copy>p{color:#c3cdb4;font-size:1.12rem;max-width:46ch}
+.pill{border-radius:8px;background:rgba(255,255,255,.06)}.dot{animation:none;box-shadow:0 0 0 3px rgba(143,209,79,.2)}
+.qb{border-radius:14px;background:rgba(13,26,9,.72);border-color:rgba(255,255,255,.12);padding:.55rem}
+.qb label{text-transform:none;letter-spacing:0;font-size:.78rem}
+.facts{gap:2.4rem;border-top:1px solid rgba(255,255,255,.1);padding-top:1.4rem;max-width:620px}
+.facts b{font-weight:500}
+.hero-art .arc{display:none}
+.hero-art{max-width:460px;aspect-ratio:4/5}
+.hero-art .photo{inset:0;width:100%;height:100%;border-radius:20px;box-shadow:0 40px 80px -30px rgba(0,0,0,.7);outline:1px solid rgba(224,189,90,.25);outline-offset:10px}
+.chip-card{animation:none;border-radius:12px;background:rgba(13,26,9,.82)}
+.chip-ic{border-radius:8px}.mini-bar i{animation:none}
+.marquee div{animation-duration:60s}
+
+/* Sections */
+.section{padding:6.5rem 0}
+.cream{background:var(--cream)}.dark{background:var(--f8)}
+h2{font-size:clamp(1.9rem,3.6vw,2.8rem);font-weight:500}
+.head{max-width:640px}.head.center-h{margin-inline:auto}
+
+/* Steps: a real sequence — hairline columns, no floating cards */
+.steps{gap:0;border-top:1px solid var(--line)}
+.step{background:none;border:0;border-right:1px solid var(--line);border-radius:0;box-shadow:none;padding:2.2rem 2rem 1rem 0;margin-right:2rem}
+.step:last-child{border-right:0;margin-right:0}
+.step-n{position:static;display:block;font:500 .95rem var(--body);color:var(--gold);margin-bottom:1.6rem}
+.step-ic{width:44px;height:44px;border-radius:10px;background:var(--f8);color:var(--gold2)}
+.step h3{font-size:1.3rem}
+
+/* Bento / feature tiles */
+.tile,.card{border-radius:var(--r);box-shadow:none;border-color:var(--line)}
+.tile{transition:border-color .2s}.tile:hover{transform:none;border-color:#cfc5a7}
+.tile>svg{color:var(--f5)}
+.fleet{background:var(--f8)}
+
+/* Product window / tracking */
+.win{border-radius:14px}
+.route{animation-duration:2s}
+
+/* Plans */
+.plans3{gap:1.25rem}
+.plan-c{border-radius:16px;box-shadow:none;align-items:flex-start;text-align:left;padding:2.2rem 2rem}
+.plan-c h3{font-style:normal;font-weight:500;font-size:1.6rem}
+.plan-c.hot{background:var(--f8);border:1px solid var(--gold);transform:none;box-shadow:none}
+.badge{left:2rem;border-radius:6px;background:var(--gold2)}
+.ring-fg{stroke:var(--gold)}
+
+/* App download fan: calmer angles */
+.f1{transform:rotate(-4deg)}.f3{transform:rotate(4deg)}
+.phone{border-radius:30px;box-shadow:0 30px 60px -25px rgba(13,26,9,.45)}
+
+/* Page heroes, FAQ, forms */
+.phero{background:linear-gradient(180deg,var(--f9),var(--f8));padding:5rem 0 4rem;border-bottom:1px solid rgba(224,189,90,.25)}
+.phero h1{font-weight:500;max-width:18ch}
+.qa{border-radius:12px}.qa summary svg{color:var(--f5)}
+input,select,textarea{border-radius:8px}
+.auth .authcard{border-radius:16px;box-shadow:0 30px 70px -40px rgba(13,26,9,.5)}
+.stages li{border-radius:8px}
+
+/* Footer */
+.footer{background:var(--f9);border-top:1px solid rgba(224,189,90,.2)}
+.footer h4{font:600 .85rem var(--body);color:#fff;letter-spacing:0;text-transform:none}
+
+@media(max-width:960px){
+  .hero-grid{padding:8rem 0 4rem}
+  .steps{border-top:0}.step{border-right:0;border-top:1px solid var(--line);margin-right:0;padding-right:0}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

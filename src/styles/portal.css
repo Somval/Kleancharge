@@ -1,0 +1,132 @@
+/* ==========================================================
+   KleanCharge — Portal & Admin console (loads after App.css)
+   Language taken from the mobile app: cream paper, deep forest,
+   olive actions, gold charge-arc accents, serif headings.
+   ========================================================== */
+.app{--pp:#f2eee2;--sf:#fffdf8;--hl:#e4ddc8;--hl2:#eee8d6;--ol:#2e5a10;--ol2:#244a0b;--fs:#13240c;--fs2:#0c1909;--tx:#17220f;--mu:#66715a;--gd:#b8891a;--gd2:#e0bd5a;
+  display:grid;grid-template:"side top" 60px "side main" 1fr/248px minmax(0,1fr);min-height:100vh;background:var(--pp);color:var(--tx)}
+.app :focus-visible{outline:2px solid var(--gd);outline-offset:2px}
+.app h1,.app h2,.app h3{font-weight:500;letter-spacing:-.015em}
+.app .num,.app .tr,.app .kpi b,.app .big2{font-variant-numeric:tabular-nums}
+
+/* ---------- Sidebar: the splash screen, as a rail ---------- */
+.app .side{grid-area:side;position:sticky;top:0;height:100vh;padding:0;border:0;display:flex;flex-direction:column;justify-content:flex-start;
+  background:radial-gradient(420px 320px at -10% 0,rgba(184,137,26,.16),transparent 70%),linear-gradient(180deg,var(--fs),var(--fs2));color:#c9d2bb}
+.side-brand{display:flex;align-items:center;gap:.6rem;height:60px;padding:0 1.25rem;border-bottom:1px solid rgba(255,255,255,.07)}
+.side-brand .logo{font-size:1.25rem}.side-brand .logo svg{width:32px;height:32px}
+.side-brand .role{margin-left:auto}
+.app .side nav{display:grid;gap:2px;padding:1.1rem .75rem;flex:1;align-content:start}
+.app .side nav a{position:relative;display:flex;align-items:center;gap:.8rem;padding:.68rem .85rem;border-radius:8px;color:#aab597;font-weight:500;font-size:.9rem;transition:background .15s,color .15s}
+.app .side nav a svg{color:#7f8c6c;transition:color .15s}
+.app .side nav a:hover{background:rgba(255,255,255,.05);color:#e8ecdf}
+.app .side nav a.active{background:rgba(255,255,255,.07);color:#fff}
+.app .side nav a.active svg{color:var(--gd2)}
+.app .side nav a.active::before{content:"";position:absolute;left:-.75rem;top:22%;bottom:22%;width:3px;border-radius:0 3px 3px 0;background:var(--gd2)}
+.side-foot{padding:.9rem .75rem 1.1rem;border-top:1px solid rgba(255,255,255,.07);display:grid;gap:.6rem}
+.app .side-help{background:rgba(255,255,255,.05);color:#dfe5d3;border-radius:8px;padding:.7rem .85rem;font-weight:500;font-size:.86rem}
+.app .side-help svg{color:var(--gd2)}.app .side-help:hover{background:rgba(255,255,255,.09)}
+.side-user{display:flex;align-items:center;gap:.7rem;padding:.3rem .2rem}
+.side-user>span{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--gd);color:#1b1405;font-weight:700;font-size:.9rem}
+.side-user b{display:block;color:#fff;font-size:.88rem;font-weight:600;line-height:1.25}
+.side-user small{color:#8e9a7c;font-size:.76rem}
+.app .side-user>div{min-width:0}.app .side-user b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- Top bar ---------- */
+.app .topbar{grid-area:top;position:sticky;top:0;z-index:40;height:60px;padding:0 2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  background:rgba(242,238,226,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--hl)}
+.tb-logo{display:none}.app .topbar .logo{color:var(--ol)}.app .topbar .logo b{color:var(--gd)}
+.tb-ctx{color:var(--mu);font-size:.86rem}.tb-ctx b{color:var(--tx);font-weight:600}
+.app .tb-r{color:var(--tx);gap:.5rem}
+.app .ib{width:36px;height:36px;border-radius:8px;background:var(--sf);border:1px solid var(--hl);color:var(--mu)}
+.app .ib:hover{background:#fff;color:var(--tx);border-color:#d6cdb2}
+.app .ib.dk{background:transparent}
+
+/* ---------- Content ---------- */
+.app .pmain{grid-area:main;padding:2rem 2.25rem 4rem;max-width:1140px}
+.app .pmain.wide{max-width:1320px}
+.app .ph{margin-bottom:1.5rem;align-items:flex-end}
+.app .ph h1{font-size:clamp(1.55rem,2.6vw,2rem);font-weight:500}
+.app .ph p{color:var(--mu);font-size:.93rem;margin-top:.2rem}
+
+.app .panel,.app .kpi,.app .card{background:var(--sf);border:1px solid var(--hl);border-radius:12px;box-shadow:none}
+.app .panel{padding:1.35rem 1.4rem}.app .panel.flush{padding:.35rem}
+.app .panel h3,.app .card h3{font-size:1.06rem;font-weight:600}
+.app .kpi{padding:1.25rem 1.3rem}
+.app .kpi small{text-transform:none;letter-spacing:0;font-size:.8rem;color:var(--mu);font-weight:500}
+.app .kpi b{font-weight:600}.app .big2{font-weight:500!important;letter-spacing:-.02em}
+.app .si{border-radius:8px;background:#ebf0dd;color:var(--ol)}
+
+/* Tables: quiet hairlines, sentence-case headers */
+.app .tr{border-bottom:1px solid var(--hl2);padding:.85rem 1rem}
+.app .th{text-transform:none;letter-spacing:0;font-size:.78rem;font-weight:600;color:var(--mu);background:#f7f3e8;border-bottom:1px solid var(--hl)}
+.app a.tr:hover,.app .rowbtn:hover{background:#f8f4e9}
+.app .tr b{font-weight:600}
+
+/* Status chips: squared tag + dot instead of candy pills */
+.app .st{display:inline-flex;align-items:center;gap:.4rem;border-radius:6px;padding:.2rem .55rem .2rem .5rem;font-size:.74rem;font-weight:600}
+.app .st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+
+/* Controls */
+.app .btn{border-radius:10px;font-weight:600;box-shadow:none}
+.app .btn-green{background:var(--ol)}.app .btn-green:hover:not(:disabled){background:var(--ol2)}
+.app .btn-gold{background:var(--gd);color:#1b1405}.app .btn-gold:hover{transform:none;background:#a87c14}
+.app .btn-ghost-d{border:1px solid #cdc4a8;color:var(--tx);background:var(--sf)}.app .btn-ghost-d:hover{background:#fff;border-color:var(--ol)}
+.app input,.app select,.app textarea{border-radius:8px}
+.app .search,.app .fsel{border-radius:8px;background:var(--sf);border-color:var(--hl)}
+.app .seg{background:#e8e2cf;border-radius:10px;padding:3px}
+.app .seg button{border-radius:8px;font-weight:600}.app .seg button.on{background:var(--sf);color:var(--ol);box-shadow:0 1px 2px rgba(19,36,12,.12)}
+.app .radio{border-radius:10px}
+.app .tg.on{background:var(--ol)}
+
+/* Booking status: the app's stepper, as a connected track */
+.app .stages{display:flex;gap:0;flex-wrap:nowrap;margin:1rem 0;overflow-x:auto}
+.app .stages li{position:relative;flex:1;min-width:84px;background:none;border:0;border-radius:0;padding:1.5rem .25rem 0 0;font-size:.78rem;color:var(--mu)}
+.app .stages li::before{content:"";position:absolute;left:0;top:.2rem;width:12px;height:12px;border-radius:50%;background:var(--sf);border:2px solid #cfc6a9;z-index:1}
+.app .stages li::after{content:"";position:absolute;left:12px;right:0;top:.55rem;height:2px;background:#ddd5bd}
+.app .stages li:last-child::after{display:none}
+.app .stages li.on{background:none;color:var(--tx);font-weight:600}
+.app .stages li.on::before{background:var(--ol);border-color:var(--ol);box-shadow:0 0 0 3px rgba(46,90,16,.15)}
+.app .stages li.on::after{background:var(--ol)}
+.app .stages.sm li{padding-top:1.3rem;font-size:.7rem;min-width:64px}
+
+/* Charts & overlays */
+.app .gl{stroke:#ece5cf}.app .bar{fill:#d8d0b2}.app .bar.today{fill:var(--ol)}
+.app .bar2{background:#ebe4cf}.app .bar2 i{background:var(--ol)}
+.app .feed i{background:var(--gd)}
+.app .modal,.app .drawer{border-radius:14px}.app .drawer{border-radius:0;background:var(--pp)}
+.app .empty svg{color:var(--gd)}
+
+/* ---------- Admin: same system, night shift ---------- */
+.app.admin .side{background:radial-gradient(420px 320px at -10% 0,rgba(184,137,26,.2),transparent 70%),linear-gradient(180deg,#0f1d0a,#08120a)}
+.app.admin .topbar{background:rgba(242,238,226,.9);border-bottom:1px solid var(--hl)}
+.app.admin .side nav a.active{background:rgba(224,189,90,.1);color:#fff}
+.app .role{background:transparent;color:var(--gd2);border:1px solid rgba(224,189,90,.45);border-radius:5px;text-transform:none;letter-spacing:0;font-size:.72rem;font-weight:600;padding:.12rem .45rem}
+.app .badge2{background:#b8442f;border-radius:5px}
+
+/* ---------- Tablet / mobile: keep the app's bottom tab bar ---------- */
+@media(max-width:960px){
+  .app{grid-template:"top" 60px "main" 1fr/minmax(0,1fr)}
+  .tb-logo{display:flex;align-items:center;gap:.5rem}.tb-ctx{display:none}
+  .app .topbar{padding:0 1rem}
+  .side-brand,.side-foot{display:none}
+  .app .side{position:fixed;inset:auto 0 0;top:auto;height:auto;z-index:50;background:var(--fs2);padding:.35rem .4rem calc(.35rem + env(safe-area-inset-bottom,0px))}
+  .app .side nav{padding:0;grid-auto-flow:column;grid-auto-columns:1fr}
+  .app .side nav a{flex-direction:column;gap:.2rem;font-size:.68rem;padding:.5rem .2rem;text-align:center}
+  .app .side nav a.active::before{left:30%;right:30%;top:-.35rem;bottom:auto;width:auto;height:3px;border-radius:0 0 3px 3px}
+  .app.admin .side nav{overflow-x:auto;grid-auto-columns:minmax(76px,1fr)}
+  .app .pmain{padding:1.25rem 1rem 6.5rem}
+}
+@media(prefers-reduced-motion:reduce){.app *{transition:none!important;animation:none!important}}
+
+.app .side-btn,.side-shade{display:none}
+@media(max-width:960px){
+  .app .side-btn{display:grid;place-items:center}
+  .side-shade{display:block;position:fixed;inset:0;background:#0006;z-index:55}
+  .app.admin .side{position:fixed;inset:0 auto 0 0;width:min(260px,80vw);height:100%;z-index:60;padding:0;overflow-y:auto;transform:translateX(-100%);visibility:hidden;transition:transform .25s,visibility .25s}
+  .app.admin.menu-open .side{transform:none;visibility:visible}
+  .app.admin .side-brand{display:flex}.app.admin .side-foot{display:grid}
+  .app.admin .side nav{grid-auto-flow:row;grid-auto-columns:auto;padding:1rem .75rem;overflow:visible}
+  .app.admin .side nav a{flex-direction:row;gap:.8rem;font-size:.9rem;padding:.7rem .85rem;text-align:left}
+  .app.admin .side nav a.active::before{display:none}
+  .app.admin .pmain{padding-bottom:2rem}
+}
