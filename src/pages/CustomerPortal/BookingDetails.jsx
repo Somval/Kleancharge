@@ -38,14 +38,14 @@ export function BookingDetails() {
       <label>Account Name *<input name="name" placeholder="Enter bank account name" required /></label>
       <div className="keep">Your refund will be reviewed and processed to this bank account once approved.</div><button className="btn btn-green">Submit Refund Details</button></form></>)
 
-  if (mode === 'cancelled' || mode === 'refunded') return (<div className="card pad center-t"><h2>{mode === 'refunded' ? 'Refund request submitted' : 'Booking cancelled'}</h2><p>{mode === 'refunded' ? `We'll review and process ${naira(b.amount)} to your account.` : `${KWH} kWh has been restored to your plan allowance.`}</p><Link to="/app/bookings" className="btn btn-green">Back to bookings</Link></div>)
+  if (mode === 'cancelled' || mode === 'refunded') return (<div className="card pad center-t"><h2>{mode === 'refunded' ? 'Refund request submitted' : 'Booking cancelled'}</h2><p>{mode === 'refunded' ? `We'll review and process ${naira(b.amount)} to your account.` : `${b.kwh || KWH} kWh has been restored to your plan allowance.`}</p><Link to="/app/bookings" className="btn btn-green">Back to bookings</Link></div>)
 
   const mod = b.status === 'Confirmed' || b.status === 'Assigned'
   return (<>
     <div className="ph"><div><h1>Booking details</h1><p>{b.ref}</p></div></div>
     <div className={'banner' + (b.status === 'Cancelled' ? ' bad' : '')}><b>{b.status === 'Cancelled' ? 'Booking Cancelled' : 'Booking Confirmed'}</b> {b.status === 'Cancelled' ? `Reason: ${b.reason}` : 'Your charging session has been scheduled.'}</div>
     <div className="card pad"><Row l="Booking Reference" v={b.ref} /><button className="link" onClick={() => navigator.clipboard?.writeText(b.ref)}>Copy</button><Row l="Service Type" v="EV Charging" /><Row l="Vehicle" v={b.vehicle} /><Row l="Charging Location" v={`${b.hub}, ${b.address}`} /><Row l="Booking Date" v={fmt(b.date)} /><Row l="Booking Time" v={b.slot} />
-      <div className="est"><b>Session Estimate</b><Row l="Estimated energy" v={KWH + ' kWh'} /><Row l="Coverage" v={b.coverage === 'plan' ? 'Plan Allowance' : `Pay per use · ${naira(b.amount)}`} /></div></div>
+      <div className="est"><b>Session Estimate</b><Row l="Estimated energy" v={(b.kwh || KWH) + ' kWh'} /><Row l="Coverage" v={b.coverage === 'plan' ? 'Plan Allowance' : `Pay per use · ${naira(b.amount)}`} /></div></div>
     <h3 className="h3">Booking Status</h3>
     <ol className="stages">{STAGES.map((x, k) => <li key={x} className={k <= cur ? 'on' : ''}>{x}</li>)}</ol>
     {mod && <div className="actions"><button className="btn btn-green" onClick={startModify}>Modify Booking</button><button className="btn btn-ghost-d" onClick={() => setMode('cancel')}>Cancel Booking</button></div>}

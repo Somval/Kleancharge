@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 const Ctx = createContext(null)
 export const useStore = () => useContext(Ctx)
-export const KWH = 25, RATE = 1800 // placeholder: per-kWh rate for pay-per-use (₦1,800 x 25 kWh = ₦45,000)
+export const KWH = 25, RATE = 450, FEE = 2000 // from the app design: 40 kWh = ₦18,000 + ₦2,000 fee
 export const HUBS = ['KleanCharge – Lekki', 'KleanCharge – Ikeja']
 export const SLOTS = ['7:30 AM – 9:00 AM', '9:00 AM – 10:30 AM', '10:30 AM – 12:00 PM', '12:00 PM – 1:30 PM', '2:00 PM – 3:30 PM', '4:00 PM – 5:30 PM']
 export const PLANS = [{ name: 'Spark', kwh: 160 }, { name: 'Ampere', kwh: 320 }, { name: 'Volt', kwh: 400 }]
@@ -31,13 +31,14 @@ export function StoreProvider({ children }) {
     addVehicle: (v) => { const id = uid(); up((p) => ({ vehicles: [...p.vehicles, { ...v, id }] })); return id },
     removeVehicle: (id) => up((p) => ({ vehicles: p.vehicles.filter((v) => v.id !== id) })),
     addBooking: (b) => {
-      const nb = { ...b, id: uid(), ref: 'KC-' + Math.floor(100000 + Math.random() * 900000), status: 'Confirmed', coverage: s.plan ? 'plan' : 'pay', amount: s.plan ? 0 : KWH * RATE }
-      up((p) => ({ bookings: [nb, ...p.bookings], plan: p.plan ? { ...p.plan, left: p.plan.left - KWH } : null })); return nb
+      const nb = { ...b, id: uid(), ref: 'KC-' + Math.floor(100000 + Math.random() * 900000), status: 'Confirmed', kwh: b.kwh || KWH, coverage: b.coverage || (s.plan ? 'plan' : 'pay') }
+      up((p) => ({ bookings: [nb, ...p.bookings], plan: nb.coverage === 'plan' && p.plan ? { ...p.plan, left: p.plan.left - nb.kwh } : p.plan })); return nb
     },
+    addAddress: (a) => up((p) => ({ addresses: [...(p.addresses || []), { ...a, id: uid() }] })),
     updateBooking: (id, patch) => up((p) => ({ bookings: p.bookings.map((b) => (b.id === id ? { ...b, ...patch } : b)) })),
     cancelBooking: (id, reason) => up((p) => {
       const b = p.bookings.find((x) => x.id === id)
-      return { bookings: p.bookings.map((x) => (x.id === id ? { ...x, status: 'Cancelled', reason } : x)), plan: b.coverage === 'plan' && p.plan ? { ...p.plan, left: p.plan.left + KWH } : p.plan }
+      return { bookings: p.bookings.map((x) => (x.id === id ? { ...x, status: 'Cancelled', reason } : x)), plan: b.coverage === 'plan' && p.plan ? { ...p.plan, left: p.plan.left + (b.kwh || KWH) } : p.plan }
     }),
     subscribe: (name) => { const pl = PLANS.find((x) => x.name === name); const r = new Date(Date.now() + 30 * 864e5); up(() => ({ plan: { ...pl, left: pl.kwh, renews: r.toLocaleDateString('en-NG', { month: 'short', day: 'numeric', year: 'numeric' }) } })) },
     unsubscribe: () => up(() => ({ plan: null })),
