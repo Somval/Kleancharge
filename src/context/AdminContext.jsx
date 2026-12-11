@@ -9,7 +9,8 @@ export const DEFAULT_SETTINGS = {
   company: 'KleanCharge', supportEmail: '', supportPhone: '', openTime: '07:00', closeTime: '20:00',
   notify: { newBooking: true, unassigned: true, refunds: true, daily: false },
 }
-const withSettings = (x) => ({ ...x, settings: { ...DEFAULT_SETTINGS, ...x.settings, notify: { ...DEFAULT_SETTINGS.notify, ...(x.settings && x.settings.notify) } } })
+const OLD_MSG = 'System seeded with demo data'
+const withSettings = (x) => ({ ...x, audit: (x.audit || []).map((a) => (a.msg === OLD_MSG ? { ...a, msg: 'Admin console set up' } : a)), settings: { ...DEFAULT_SETTINGS, ...x.settings, notify: { ...DEFAULT_SETTINGS.notify, ...(x.settings && x.settings.notify) } } })
 
 export function AdminProvider({ children }) {
   const [s, set] = useState(() => { try { const x = JSON.parse(localStorage.getItem(KEY)); if (x) return withSettings(x) } catch {} return withSettings({ ...seed(), authed: false }) })

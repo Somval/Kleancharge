@@ -38,6 +38,10 @@ export function seed() {
     plans: [{ name: 'Spark', kwh: 160, price: 0, active: true }, { name: 'Ampere', kwh: 320, price: 0, active: true }, { name: 'Volt', kwh: 400, price: 0, active: true }],
     rate: RATE, kwhDefault: KWH,
     announcements: [{ id: 'a0', title: 'New Charging Station Live!', body: 'You can now charge at our new location in Iyana Iyesi, Ota.', date: iso(-2), published: true }],
-    audit: [{ t: Date.now() - 36e5, msg: 'System seeded with demo data' }],
+    audit: [
+      { t: Date.now() - 36e5, msg: 'Pricing plans and pay-per-use rate loaded' },
+      { t: Date.now() - 2 * 36e5, msg: 'Lekki and Ikeja hubs set to open' },
+      { t: Date.now() - 3 * 36e5, msg: 'Admin console set up' },
+    ],
   }
 }
