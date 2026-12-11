@@ -34,6 +34,7 @@ import { Refunds } from './pages/AdminPortal/Refunds.jsx'
 import { Pricing } from './pages/AdminPortal/Pricing.jsx'
 import { Hubs } from './pages/AdminPortal/Hubs.jsx'
 import { Announcements } from './pages/AdminPortal/Announcements.jsx'
+import { Settings } from './pages/AdminPortal/Settings.jsx'
 
 export default function App() {
   return (
@@ -69,6 +70,7 @@ export default function App() {
           <Route path="pricing" element={<Pricing />} />
           <Route path="hubs" element={<Hubs />} />
           <Route path="announcements" element={<Announcements />} />
+          <Route path="settings" element={<Settings />} />
         </Route>
 
         <Route path="*" element={<NotFound />} />

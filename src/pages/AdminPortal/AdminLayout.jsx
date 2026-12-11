@@ -7,7 +7,7 @@ import { iso, ACTIVE, slotKey } from '../../data/adminSeed.js'
 import { Pill, Toggle, Drawer, Modal2, Field, Toolbar, NAV, Head, Sel, day, Bars, Donut } from './shared.jsx'
 
 export function AdminLayout() {
-  const { authed, logout, refunds } = useAdmin(); const nav = useNavigate()
+  const { authed, logout, refunds, settings } = useAdmin(); const nav = useNavigate()
   const [menu, setMenu] = useState(false)
   if (!authed) return <Navigate to="/admin/login" replace />
   const pend = refunds.filter((r) => r.status === 'Pending').length
@@ -18,13 +18,13 @@ export function AdminLayout() {
       <aside className="side" id="admin-side" onClick={(e) => e.target.closest('a') && setMenu(false)}>
         <div className="side-brand"><Logo /><span className="role">Ops</span></div>
         <nav>{NAV.map(([to, ic, l]) => <NavLink key={to} to={to} end={to === '/admin'}><Icon n={ic} /><span>{l}</span>{l === 'Refunds' && pend > 0 && <em className="badge2">{pend}</em>}</NavLink>)}</nav>
-        <div className="side-foot"><div className="side-user"><span>A</span><div><b>Administrator</b><small>Operations console</small></div></div></div>
+        <div className="side-foot"><div className="side-user"><span>{(settings.name || 'A').charAt(0).toUpperCase()}</span><div><b>{settings.name}</b><small>Operations console</small></div></div></div>
       </aside>
       <header className="topbar">
         <button className="ib side-btn" aria-label="Toggle menu" aria-expanded={menu} aria-controls="admin-side" onClick={() => setMenu(!menu)}>☰</button>
         <div className="tb-logo"><Logo /><span className="role">Ops</span></div>
         <div className="tb-ctx"><b>{today}</b> · Lekki &amp; Ikeja hubs</div>
-        <div className="tb-r"><Link to="/" className="ib" aria-label="View site"><Icon n="layers" /></Link><button className="ib" aria-label="Log out" onClick={() => { logout(); nav('/admin/login') }}><Icon n="logout" /></button></div>
+        <div className="tb-r"><NavLink to="/admin/settings" className="ib" aria-label="Settings" title="Settings"><Icon n="settings" /></NavLink><button className="ib" aria-label="Log out" onClick={() => { logout(); nav('/admin/login') }}><Icon n="logout" /></button></div>
       </header>
       <main className="pmain wide"><Outlet /></main>
     </div>

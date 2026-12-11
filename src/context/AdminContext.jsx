@@ -4,9 +4,15 @@ import { STAGES } from './StoreContext.jsx'
 const Ctx = createContext(null)
 export const useAdmin = () => useContext(Ctx)
 const KEY = 'kc-admin-v2'
+export const DEFAULT_SETTINGS = {
+  name: 'Administrator', email: 'admin@kleancharge.com', phone: '', password: 'admin123',
+  company: 'KleanCharge', supportEmail: '', supportPhone: '', openTime: '07:00', closeTime: '20:00',
+  notify: { newBooking: true, unassigned: true, refunds: true, daily: false },
+}
+const withSettings = (x) => ({ ...x, settings: { ...DEFAULT_SETTINGS, ...x.settings, notify: { ...DEFAULT_SETTINGS.notify, ...(x.settings && x.settings.notify) } } })
 
 export function AdminProvider({ children }) {
-  const [s, set] = useState(() => { try { const x = JSON.parse(localStorage.getItem(KEY)); if (x) return x } catch {} return { ...seed(), authed: false } })
+  const [s, set] = useState(() => { try { const x = JSON.parse(localStorage.getItem(KEY)); if (x) return withSettings(x) } catch {} return withSettings({ ...seed(), authed: false }) })
   useEffect(() => {
     try { localStorage.setItem(KEY, JSON.stringify(s)); localStorage.setItem('kc-announcements', JSON.stringify(s.announcements.filter((a) => a.published))) } catch {}
   }, [s])
@@ -15,9 +21,10 @@ export function AdminProvider({ children }) {
   const cust = (p, id) => p.customers.find((c) => c.id === id)?.name
   const api = {
     ...s,
-    login: (e, pw) => (e.toLowerCase() === 'admin@kleancharge.com' && pw === 'admin123' ? (up(() => ({ authed: true })), true) : false),
+    login: (e, pw) => (e.trim().toLowerCase() === s.settings.email.toLowerCase() && pw === s.settings.password ? (up(() => ({ authed: true })), true) : false),
     logout: () => up(() => ({ authed: false })),
-    reset: () => set({ ...seed(), authed: true }),
+    reset: () => set((p) => withSettings({ ...seed(), authed: true, settings: p.settings })),
+    setSettings: (patch, msg) => up((p) => ({ settings: { ...p.settings, ...patch } }), msg),
     assign: (id, driverId) => up((p) => mapB(id, (b) => ({ driverId: driverId || null, status: driverId ? (b.status === 'Confirmed' ? 'Assigned' : b.status) : b.status === 'Assigned' ? 'Confirmed' : b.status }))(p), driverId ? 'Driver assigned to booking' : 'Driver unassigned'),
     advance: (id) => up(mapB(id, (b) => ({ status: STAGES[Math.min(STAGES.indexOf(b.status) + 1, 4)] })), 'Booking status advanced'),
     cancel: (id, reason) => up((p) => {

@@ -19,6 +19,6 @@ export function Contact() {
           <label>Message<textarea rows="5" required /></label><button className="btn btn-gold">Send message</button></>}
       </form>
       <div className="acc"><div className="card"><h3>Hubs</h3><p>KleanCharge – Lekki, Lagos</p><p>KleanCharge – Ikeja, Lagos</p></div>
-        <div className="card"><h3>Reach us</h3><p>support@yourdomain.com</p><p>+234 800 000 0000</p><p className="note">Placeholder details. Replace with your own.</p></div></div></div></section>
+        <div className="card"><h3>Reach us</h3><p>support@kleancharge.com</p><p>+234 800 000 0000</p></div></div></div></section>
   </>)
 }

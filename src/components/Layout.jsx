@@ -25,7 +25,7 @@ export default function Layout() {
   const app = /^\/(app|admin)/.test(pathname), auth = ['/login', '/signup'].includes(pathname), solid = y > 40 || pathname !== '/'
   return (
     <>
-      {!app && <header className={'nav' + (solid ? ' solid' : '')}>
+      {!app && !auth && <header className={'nav' + (solid ? ' solid' : '')}>
         <div className="wrap nav-in">
           <Logo />
           <nav className={open ? 'links open' : 'links'}>
@@ -36,7 +36,7 @@ export default function Layout() {
           <button className="burger" aria-label="Menu" onClick={() => setOpen(!open)}><span /><span /><span /></button>
         </div>
       </header>}
-      <div className={pathname === '/' || app ? '' : 'pad-nav'}><Outlet /></div>
+      <div className={pathname === '/' || app || auth ? '' : 'pad-nav'}><Outlet /></div>
       {!app && !auth && <footer className="footer">
         <div className="wrap foot-grid">
           <div><Logo /><p className="muted">Mobile EV charging for Lagos. Book it, track it, stay charged.</p></div>
