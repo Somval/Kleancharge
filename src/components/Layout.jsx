@@ -39,7 +39,7 @@ export default function Layout() {
       <div className={pathname === '/' || app || auth ? '' : 'pad-nav'}><Outlet /></div>
       {!app && !auth && <footer className="footer">
         <div className="wrap foot-grid">
-          <div><Logo /><p className="muted">Mobile EV charging for Lagos. Book it, track it, stay charged.</p></div>
+          <div><Logo /><p className="muted">Mobile EV charging for Lagos drivers and fleets. Subscribe, schedule, or call for help.</p></div>
           <div><h4>Product</h4><Link to="/how-it-works">How it works</Link><Link to="/plans">Plans</Link></div>
           <div><h4>Company</h4><Link to="/about">About</Link><Link to="/contact">Contact</Link><Link to="/faq">FAQ</Link></div>
           <div><h4>Legal</h4><Link to="/terms">Terms of Service</Link><Link to="/privacy">Privacy Policy</Link></div>

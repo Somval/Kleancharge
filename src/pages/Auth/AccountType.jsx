@@ -6,8 +6,8 @@ import '../../styles/sections.css'
 import { Logo } from '../../components/ui.jsx'
 
 const TYPES = [
-  { id: 'private', title: 'Private EV Owner', img: privateImg, text: 'I own a personal electric vehicle and want to charge, book sessions and track my usage.' },
-  { id: 'fleet', title: 'Fleet Owner', img: fleetImg, text: 'I manage a fleet of electric vehicles for my organisation or business.' },
+  { id: 'private', title: 'Private EV Owner', img: privateImg, text: 'I own a personal electric vehicle and want to subscribe, schedule charges or request emergency help.' },
+  { id: 'fleet', title: 'Fleet Owner', img: fleetImg, text: 'I manage a fleet of electric vehicles and want scheduled charging and emergency response for my organisation.' },
 ]
 
 const CATEGORIES = [

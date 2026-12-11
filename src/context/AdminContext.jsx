@@ -3,7 +3,7 @@ import { seed } from '../data/adminSeed.js'
 import { STAGES } from './StoreContext.jsx'
 const Ctx = createContext(null)
 export const useAdmin = () => useContext(Ctx)
-const KEY = 'kc-admin-v2'
+const KEY = 'kc-admin-v3'
 export const DEFAULT_SETTINGS = {
   name: 'Administrator', email: 'admin@kleancharge.com', phone: '', password: 'admin123',
   company: 'KleanCharge', supportEmail: '', supportPhone: '', openTime: '07:00', closeTime: '20:00',
@@ -38,6 +38,7 @@ export function AdminProvider({ children }) {
     toggleCustomer: (id) => up((p) => ({ customers: p.customers.map((c) => (c.id === id ? { ...c, status: c.status === 'Active' ? 'Suspended' : 'Active' } : c)) }), 'Customer status changed'),
     setHub: (id, patch) => up((p) => ({ hubs: p.hubs.map((h) => (h.id === id ? { ...h, ...patch } : h)) }), 'Hub updated'),
     setPlan: (name, patch) => up((p) => ({ plans: p.plans.map((x) => (x.name === name ? { ...x, ...patch } : x)) }), `Plan ${name} updated`),
+    setEmergencyFee: (emergencyFee) => up(() => ({ emergencyFee }), 'Emergency call-out fee updated'),
     setRate: (rate) => up(() => ({ rate }), 'Pay-per-use rate updated'),
     addAnn: (a) => up((p) => ({ announcements: [{ ...a, id: 'a' + Date.now(), date: new Date().toISOString().slice(0, 10), published: true }, ...p.announcements] }), 'Announcement published'),
     toggleAnn: (id) => up((p) => ({ announcements: p.announcements.map((a) => (a.id === id ? { ...a, published: !a.published } : a)) })),

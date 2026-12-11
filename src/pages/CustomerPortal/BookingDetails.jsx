@@ -43,12 +43,12 @@ export function BookingDetails() {
   const mod = b.status === 'Confirmed' || b.status === 'Assigned'
   return (<>
     <div className="ph"><div><h1>Booking details</h1><p>{b.ref}</p></div></div>
-    <div className={'banner' + (b.status === 'Cancelled' ? ' bad' : '')}><b>{b.status === 'Cancelled' ? 'Booking Cancelled' : 'Booking Confirmed'}</b> {b.status === 'Cancelled' ? `Reason: ${b.reason}` : 'Your charging session has been scheduled.'}</div>
-    <div className="card pad"><Row l="Booking Reference" v={b.ref} /><button className="link" onClick={() => navigator.clipboard?.writeText(b.ref)}>Copy</button><Row l="Service Type" v="EV Charging" /><Row l="Vehicle" v={b.vehicle} /><Row l="Charging Location" v={`${b.hub}, ${b.address}`} /><Row l="Booking Date" v={fmt(b.date)} /><Row l="Booking Time" v={b.slot} />
+    <div className={'banner' + (b.status === 'Cancelled' ? ' bad' : '')}><b>{b.status === 'Cancelled' ? 'Booking Cancelled' : b.service === 'emergency' ? 'Emergency Request Received' : 'Booking Confirmed'}</b> {b.status === 'Cancelled' ? `Reason: ${b.reason}` : b.service === 'emergency' ? 'Your emergency request is being handled. Help is on the way.' : 'Your charging session has been scheduled.'}</div>
+    <div className="card pad"><Row l="Booking Reference" v={b.ref} /><button className="link" onClick={() => navigator.clipboard?.writeText(b.ref)}>Copy</button><Row l="Service Type" v={b.service === 'emergency' ? 'Emergency Charging' : 'On-Demand Charging'} /><Row l="Vehicle" v={b.vehicle} /><Row l="Charging Location" v={`${b.hub}, ${b.address}`} /><Row l={b.service === 'emergency' ? 'Requested' : 'Booking Date'} v={fmt(b.date)} /><Row l={b.service === 'emergency' ? 'Request Time' : 'Booking Time'} v={b.slot} />
       <div className="est"><b>Session Estimate</b><Row l="Estimated energy" v={(b.kwh || KWH) + ' kWh'} /><Row l="Coverage" v={b.coverage === 'plan' ? 'Plan Allowance' : `Pay per use · ${naira(b.amount)}`} /></div></div>
     <h3 className="h3">Booking Status</h3>
     <ol className="stages">{STAGES.map((x, k) => <li key={x} className={k <= cur ? 'on' : ''}>{x}</li>)}</ol>
-    {mod && <div className="actions"><button className="btn btn-green" onClick={startModify}>Modify Booking</button><button className="btn btn-ghost-d" onClick={() => setMode('cancel')}>Cancel Booking</button></div>}
+    {mod && <div className="actions">{b.service !== 'emergency' && <button className="btn btn-green" onClick={startModify}>Modify Booking</button>}<button className="btn btn-ghost-d" onClick={() => setMode('cancel')}>Cancel Booking</button></div>}
     {cur >= 0 && cur < 4 && <button className="link" onClick={() => s.updateBooking(b.id, { status: STAGES[cur + 1] })}>Demo: advance status →</button>}
     <Link to="/contact" className="card next">🎧 Contact Support</Link>
   </>)

@@ -13,16 +13,16 @@ export function HowSteps({ steps }) {
 }
 
 const AUDIENCE = [
-  { title: 'Private EV owners', text: 'Charge at home or at work while you get on with your day.', cta: 'Create a personal account',
-    points: ['Save your cars once and rebook in seconds', 'Follow every session live', 'Pay per use or pick a monthly plan'] },
-  { title: 'Fleet owners', text: 'Keep your vehicles charged without a single station run.', cta: 'Create a fleet account', dark: true,
-    points: ['Government fleets', 'Corporate and commercial fleets', 'Independent fleet partners'] },
+  { title: 'Private EV owners', text: 'Charge at home, at work, or get rescued when your battery runs out on the road.', cta: 'Create a personal account',
+    points: ['Save your car once and rebook in seconds', 'Emergency help if you are ever stranded', 'Pay per use or pick a monthly subscription'] },
+  { title: 'Fleet owners', text: 'Keep every vehicle charged and on the road, from one account.', cta: 'Create a fleet account', dark: true,
+    points: ['Government, corporate and independent fleets', 'Scheduled charging for the whole fleet at your depot', 'Priority emergency response when a vehicle is stranded'] },
 ]
 
 export function Audience() {
   return (
     <section className="au"><div className="wrap">
-      <header className="sx-head"><h2>Who it’s for</h2><p>One service, whether you drive one car or manage many.</p></header>
+      <header className="sx-head"><h2>Who it’s for</h2><p>One service, whether you drive one car or manage a whole fleet.</p></header>
       <div className="au-grid">
         {AUDIENCE.map((a) => (
           <article key={a.title} className={a.dark ? 'dk' : ''}>
@@ -34,6 +34,27 @@ export function Audience() {
         ))}
       </div>
     </div></section>
+  )
+}
+
+export const SERVICE_CARDS = [
+  { id: 'subscription', tag: 'Monthly', title: 'Subscription', text: 'A monthly kWh allowance for regular charging. Pick a plan and every booking draws from it.', points: ['Spark, Ampere or Volt allowance', 'Covers scheduled and emergency charges', 'No priority fee on emergency requests'], cta: 'See subscription plans', to: '/plans' },
+  { id: 'ondemand', tag: 'Scheduled', title: 'On-Demand', text: 'Choose a date and time slot. We arrive, charge your vehicle and you carry on with your day.', points: ['Home, office, depot or car park', 'Pick any open time slot', 'Pay per use, no plan needed'], cta: 'Schedule a charge', to: '/signup' },
+  { id: 'emergency', tag: 'Right now', title: 'Emergency', text: 'Stuck with a flat battery? Send a request and the nearest unit is dispatched straight away.', points: ['Immediate dispatch to your location', 'Live tracking until we arrive', 'Available to private drivers and fleets'], cta: 'Request emergency help', to: '/signup', sos: true },
+]
+
+export function Services({ plans = true }) {
+  return (
+    <div className="sv">
+      {SERVICE_CARDS.map((c) => (
+        <article key={c.id} id={c.id} className={c.sos ? 'sos' : ''}>
+          <header><h3>{c.title}</h3><span>{c.tag}</span></header>
+          <p>{c.text}</p>
+          <ul>{c.points.map((p) => <li key={p}>{p}</li>)}</ul>
+          <Link to={c.to} className={'btn ' + (c.sos ? 'btn-gold' : 'btn-ghost-d')}>{c.cta}</Link>
+        </article>
+      ))}
+    </div>
   )
 }
 

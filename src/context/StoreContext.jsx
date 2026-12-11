@@ -5,6 +5,11 @@ export const KWH = 25, RATE = 450, FEE = 2000 // from the app design: 40 kWh = �
 export const HUBS = ['KleanCharge – Lekki', 'KleanCharge – Ikeja']
 export const SLOTS = ['7:30 AM – 9:00 AM', '9:00 AM – 10:30 AM', '10:30 AM – 12:00 PM', '12:00 PM – 1:30 PM', '2:00 PM – 3:30 PM', '4:00 PM – 5:30 PM']
 export const PLANS = [{ name: 'Spark', kwh: 160 }, { name: 'Ampere', kwh: 320 }, { name: 'Volt', kwh: 400 }]
+export const EMERGENCY_FEE = 5000 // priority call-out fee for pay-per-use emergency requests (admin can change it)
+export const SERVICES = {
+  ondemand: { name: 'On-Demand', tag: 'Scheduled', text: 'Pick a date and time slot that suits you. We arrive and charge on schedule.' },
+  emergency: { name: 'Emergency', tag: 'Right now', text: 'Stuck with a flat battery? Request help and the nearest unit is dispatched straight away.' },
+}
 export const STAGES = ['Confirmed', 'Assigned', 'En Route', 'In Service', 'Completed']
 export const naira = (n) => '₦' + n.toLocaleString('en-NG')
 export const fmt = (iso) => new Date(iso + 'T00:00').toLocaleDateString('en-NG', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
@@ -31,7 +36,7 @@ export function StoreProvider({ children }) {
     addVehicle: (v) => { const id = uid(); up((p) => ({ vehicles: [...p.vehicles, { ...v, id }] })); return id },
     removeVehicle: (id) => up((p) => ({ vehicles: p.vehicles.filter((v) => v.id !== id) })),
     addBooking: (b) => {
-      const nb = { ...b, id: uid(), ref: 'KC-' + Math.floor(100000 + Math.random() * 900000), status: 'Confirmed', kwh: b.kwh || KWH, coverage: b.coverage || (s.plan ? 'plan' : 'pay') }
+      const nb = { ...b, id: uid(), ref: 'KC-' + Math.floor(100000 + Math.random() * 900000), status: 'Confirmed', kwh: b.kwh || KWH, service: b.service || 'ondemand', coverage: b.coverage || (s.plan ? 'plan' : 'pay') }
       up((p) => ({ bookings: [nb, ...p.bookings], plan: nb.coverage === 'plan' && p.plan ? { ...p.plan, left: p.plan.left - nb.kwh } : p.plan })); return nb
     },
     addAddress: (a) => up((p) => ({ addresses: [...(p.addresses || []), { ...a, id: uid() }] })),

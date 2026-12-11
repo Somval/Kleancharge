@@ -1,15 +1,205 @@
-.pl{background:#faf7ee;color:#13240c}
-.pl-head{text-align:center;padding:5rem 1.2rem 3rem}.pl-head h1{font-size:clamp(2.2rem,5vw,3.6rem);margin:0 0 .6rem}
-.pl-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;align-items:stretch}
-.pl-cards article{position:relative;background:#fff;border:1px solid #e4ddc8;border-radius:20px;padding:2rem;display:flex;flex-direction:column;gap:.9rem;transition:translate .25s,box-shadow .25s}
-.pl-cards article:hover{translate:0 -6px;box-shadow:0 18px 40px #13240c1f}
-.pl-cards .hot{background:#13240c;color:#fff;border-color:#13240c}.pl-cards h2,.pl-cards p{margin:0}.pl-cards .hot h2{color:#fff}
-.pl-badge{position:absolute;top:-.8rem;left:2rem;background:#e0bd5a;color:#13240c;font-size:.8rem;font-weight:700;padding:.3rem .7rem;border-radius:99px}
-.pl-price{min-height:2.6rem}.pl-price b{font-size:1.6rem}
-.pl-bar{height:8px;border-radius:9px;background:#8883;overflow:hidden}.pl-bar i{display:block;height:100%;background:#e0bd5a;animation:pl-fill 1.4s .3s ease-out backwards}
-@keyframes pl-fill{from{width:0}}
-.pl-btn{border:1px solid #13240c;color:#13240c;justify-content:center}.pl-cards .btn{text-align:center}
-.pl-cards ul{list-style:none;padding:1rem 0 0;margin:0;border-top:1px solid #8884}.pl-cards li{padding:.35rem 0}.pl-cards li::before{content:"✓ ";color:#b8891a;font-weight:700}
-.pl-sec{padding-top:4.5rem;padding-bottom:1rem}.pl-scroll{overflow-x:auto}
-.pl table{width:100%;min-width:560px;border-collapse:collapse}.pl th,.pl td{padding:1rem;border-bottom:1px solid #e4ddc8;text-align:left}
-@media(max-width:850px){.pl-cards{grid-template-columns:1fr}}
+.pl {
+    background: #faf7ee;
+    color: #13240c
+}
+
+.pl-head {
+    text-align: center;
+    padding: 5rem 1.2rem 3rem
+}
+
+.pl-head h1 {
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    margin: 0 0 .6rem
+}
+
+.pl-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.2rem;
+    align-items: stretch
+}
+
+.pl-cards article {
+    position: relative;
+    background: #fff;
+    border: 1px solid #e4ddc8;
+    border-radius: 20px;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: .9rem;
+    transition: translate .25s, box-shadow .25s
+}
+
+.pl-cards article:hover {
+    translate: 0 -6px;
+    box-shadow: 0 18px 40px #13240c1f
+}
+
+.pl-cards .hot {
+    background: #13240c;
+    color: #fff;
+    border-color: #13240c
+}
+
+.pl-cards h2,
+.pl-cards p {
+    margin: 0
+}
+
+.pl-cards .hot h2 {
+    color: #fff
+}
+
+.pl-badge {
+    position: absolute;
+    top: -.8rem;
+    left: 2rem;
+    background: #e0bd5a;
+    color: #13240c;
+    font-size: .8rem;
+    font-weight: 700;
+    padding: .3rem .7rem;
+    border-radius: 99px
+}
+
+.pl-price {
+    min-height: 2.6rem
+}
+
+.pl-price b {
+    font-size: 1.6rem
+}
+
+.pl-bar {
+    height: 8px;
+    border-radius: 9px;
+    background: #8883;
+    overflow: hidden
+}
+
+.pl-bar i {
+    display: block;
+    height: 100%;
+    background: #e0bd5a;
+    animation: pl-fill 1.4s .3s ease-out backwards
+}
+
+@keyframes pl-fill {
+    from {
+        width: 0
+    }
+}
+
+.pl-btn {
+    border: 1px solid #13240c;
+    color: #13240c;
+    justify-content: center
+}
+
+.pl-cards .btn {
+    text-align: center
+}
+
+.pl-cards ul {
+    list-style: none;
+    padding: 1rem 0 0;
+    margin: 0;
+    border-top: 1px solid #8884
+}
+
+.pl-cards li {
+    padding: .35rem 0
+}
+
+.pl-cards li::before {
+    content: "✓ ";
+    color: #b8891a;
+    font-weight: 700
+}
+
+.pl-sec {
+    padding-top: 4.5rem;
+    padding-bottom: 1rem
+}
+
+.pl-scroll {
+    overflow-x: auto
+}
+
+.pl table {
+    width: 100%;
+    min-width: 560px;
+    border-collapse: collapse
+}
+
+.pl th,
+.pl td {
+    padding: 1rem;
+    border-bottom: 1px solid #e4ddc8;
+    text-align: left
+}
+
+@media(max-width:850px) {
+    .pl-cards {
+        grid-template-columns: 1fr
+    }
+}
+
+.pl-lead {
+    color: #5b6a50;
+    margin: -.4rem 0 2rem
+}
+
+.pl-sec>h2 {
+    margin-bottom: .8rem
+}
+
+.pl-sec .pl-cards {
+    margin-top: 2rem
+}
+
+.pl-fleet {
+    margin-top: 1.4rem;
+    color: #5b6a50
+}
+
+.pl-fleet a {
+    color: #2d5a0f;
+    font-weight: 700
+}
+
+.pl-rates {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    max-width: 640px
+}
+
+.pl-rates div {
+    background: #fff;
+    border: 1px solid #e4ddc8;
+    border-radius: 16px;
+    padding: 1.2rem 1.4rem;
+    display: grid;
+    gap: .3rem
+}
+
+.pl-rates small {
+    color: #5b6a50
+}
+
+.pl-rates b {
+    font-size: 1.4rem
+}
+
+.pl .sv {
+    margin-bottom: 1rem
+}
+
+@media(max-width:560px) {
+    .pl-rates {
+        grid-template-columns: 1fr
+    }
+}

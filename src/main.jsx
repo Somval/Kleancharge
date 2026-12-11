@@ -8,6 +8,7 @@ import './styles/App.css'
 import './styles/site.css'
 import './styles/portal.css'
 import './styles/motion.css'
+import './styles/services.css'
 
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
