@@ -8,3 +8,10 @@
 .bk-rev{display:flex;align-items:center;gap:1rem}.bk-rev>.row{flex:1}.bk-rev button{background:none;border:0;color:var(--f5);font-weight:700;cursor:pointer}
 .bk-done{display:grid;gap:.8rem;text-align:center}
 .bk-done i{justify-self:center;display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:var(--f5);color:#fff;font:700 2rem var(--body)}
+/* breathing room: a global .pad rule sets the top padding to 0 */
+.bk.card.pad,.bk .card.pad{padding:2rem}
+.bk .card h3{margin:0 0 1.25rem}
+.bk .card h4{margin:1.75rem 0 .75rem}
+.bk .stepper{margin-bottom:2rem}
+@media(max-width:600px){.bk.card.pad,.bk .card.pad{padding:1.4rem 1.1rem}}
+.bk .card .form{margin-top:1.25rem}.bk .card h3+.form{margin-top:0}
