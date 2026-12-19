@@ -32,7 +32,7 @@ export function seed() {
   }
   const e0 = bookings.find((b) => b.date === iso(0) && b.status === 'Confirmed') || bookings[bookings.length - 1]
   Object.assign(e0, { service: 'emergency', status: 'Confirmed', driverId: null, date: iso(0) })
-  // guarantee a few actionable items
+ 
   refunds.push({ id: 'rx', bookingId: bookings[0].id, customerId: customers[1].id, amount: 45000, bank: 'GTBank', acct: '0123456789', holder: customers[1].name.toUpperCase(), reason: 'Change of plans', status: 'Pending', note: '' })
   return {
     customers, drivers, bookings, refunds,

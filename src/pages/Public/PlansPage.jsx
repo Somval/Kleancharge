@@ -42,7 +42,7 @@ export function PlansPage() {
     </section>
 
     <section className="wrap pl-sec"><h2>Pay per use</h2><p className="pl-lead">No plan needed for On-Demand or Emergency. Current rates:</p>
-      <div className="pl-rates"><div><small>Energy</small><b>₦{rate.toLocaleString()} / kWh</b></div><div><small>Emergency priority fee</small><b>₦{fee.toLocaleString()}</b></div></div></section>
+      <div className="pl-rates"><div><small>Energy</small><b>₦{rate.toLocaleString()} / kWh</b></div><div><small>Emergency priority fee</small><b>₦{fee.toLocaleString()}</b></div></div><p><Link to="/order" className="btn btn-gold">Order a one-time charge</Link></p></section>
 
     <section className="wrap pl-sec"><h2>Compare the services</h2><div className="pl-scroll"><table>
       <thead><tr><th /><th>Subscription</th><th>On-Demand</th><th>Emergency</th></tr></thead>

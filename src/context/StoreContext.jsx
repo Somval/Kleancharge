@@ -1,11 +1,11 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 const Ctx = createContext(null)
 export const useStore = () => useContext(Ctx)
-export const KWH = 25, RATE = 450, FEE = 2000 // from the app design: 40 kWh = ₦18,000 + ₦2,000 fee
+export const KWH = 25, RATE = 450, FEE = 2000 
 export const HUBS = ['KleanCharge – Lekki', 'KleanCharge – Ikeja']
 export const SLOTS = ['7:30 AM – 9:00 AM', '9:00 AM – 10:30 AM', '10:30 AM – 12:00 PM', '12:00 PM – 1:30 PM', '2:00 PM – 3:30 PM', '4:00 PM – 5:30 PM']
 export const PLANS = [{ name: 'Spark', kwh: 160 }, { name: 'Ampere', kwh: 320 }, { name: 'Volt', kwh: 400 }]
-export const EMERGENCY_FEE = 5000 // priority call-out fee for pay-per-use emergency requests (admin can change it)
+export const EMERGENCY_FEE = 5000 
 export const SERVICES = {
   ondemand: { name: 'On-Demand', tag: 'Scheduled', text: 'Pick a date and time slot that suits you. We arrive and charge on schedule.' },
   emergency: { name: 'Emergency', tag: 'Right now', text: 'Stuck with a flat battery? Request help and the nearest unit is dispatched straight away.' },

@@ -30,7 +30,7 @@ export default function Layout() {
           <Logo />
           <nav className={open ? 'links open' : 'links'}>
             <NavLink to="/" end>Home</NavLink><NavLink to="/about">About</NavLink><NavLink to="/how-it-works">How it works</NavLink>
-            <NavLink to="/plans">Plans</NavLink><NavLink to="/faq">FAQ</NavLink><NavLink to="/contact">Contact</NavLink>
+            <NavLink to="/plans">Plans</NavLink><NavLink to="/order">Order once</NavLink><NavLink to="/faq">FAQ</NavLink><NavLink to="/contact">Contact</NavLink>
             {user ? <Link to="/app" className="btn btn-gold sm">Dashboard</Link> : <><Link to="/login">Log in</Link><Link to="/signup" className="btn btn-gold sm">Get started</Link></>}
           </nav>
           <button className="burger" aria-label="Menu" onClick={() => setOpen(!open)}><span /><span /><span /></button>

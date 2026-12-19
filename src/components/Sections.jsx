@@ -60,7 +60,7 @@ export function Services({ plans = true }) {
 
 export function Newsletter() {
   const [done, setDone] = useState(false)
-  // TODO: send the email to your backend or mailing service before showing success
+  
   const submit = (e) => { e.preventDefault(); setDone(true) }
   return (
     <section className="nl"><div className="wrap nl-in">

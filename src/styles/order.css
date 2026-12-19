@@ -1,0 +1,88 @@
+.od {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 3rem 1.2rem 4rem
+}
+
+.od form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem
+}
+
+.od label {
+    display: grid;
+    gap: .35rem;
+    font-size: .9rem;
+    font-weight: 600
+}
+
+.od input,
+.od select {
+    width: 100%;
+    padding: .75rem;
+    border: 1px solid #d8d2bd;
+    border-radius: 8px;
+    font: inherit;
+    background: #fff;
+    color: #17220f
+}
+
+.od-wide,
+.od-two {
+    grid-column: 1/-1
+}
+
+.od-two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem
+}
+
+.od-two button {
+    display: grid;
+    gap: .2rem;
+    text-align: left;
+    padding: 1rem;
+    border: 2px solid #d8d2bd;
+    border-radius: 10px;
+    background: #fff;
+    color: #17220f;
+    cursor: pointer
+}
+
+.od-two button.on {
+    border-color: #2e5a10;
+    background: #eef4e2
+}
+
+.od dl {
+    margin: 0
+}
+
+.od dl div {
+    display: flex;
+    justify-content: space-between;
+    padding: .4rem 0
+}
+
+.od dd {
+    margin: 0
+}
+
+.od-total {
+    border-top: 1px solid #d8d2bd;
+    font-weight: 700;
+    font-size: 1.15rem
+}
+
+.od-done {
+    text-align: center
+}
+
+.od-ref {
+    display: block;
+    font-size: 2rem;
+    margin: 1rem 0
+}
