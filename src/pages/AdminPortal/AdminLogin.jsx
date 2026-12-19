@@ -15,6 +15,6 @@ export function AdminLogin() {
         <label>Work email<input name="email" type="email" defaultValue="admin@kleancharge.com" required /></label>
         <label>Password<input name="password" type="password" defaultValue="admin123" required /></label>
         {err && <p className="err">{err}</p>}<button className="btn btn-green">Sign in</button>
-        <p className="note">Demo credentials are prefilled. Replace with real staff authentication and roles before launch.</p></form></div></main>
+        <p className="note">The owner login is prefilled for the demo. Other administrators sign in with the email and password set for them under Administrators.</p></form></div></main>
   )
 }

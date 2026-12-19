@@ -48,6 +48,9 @@ import { Disputes } from './pages/AdminPortal/Disputes.jsx'
 import { AiManagement } from './pages/AdminPortal/AiManagement.jsx'
 import { Staff } from './pages/AdminPortal/Staff.jsx'
 import { Roles } from './pages/AdminPortal/Roles.jsx'
+import { Admins } from './pages/AdminPortal/Admins.jsx'
+import { Audit } from './pages/AdminPortal/Audit.jsx'
+import { Monitoring } from './pages/AdminPortal/Monitoring.jsx'
 import { Refunds } from './pages/AdminPortal/Refunds.jsx'
 import { Pricing } from './pages/AdminPortal/Pricing.jsx'
 import { Stations } from './pages/AdminPortal/Stations.jsx'
@@ -101,6 +104,9 @@ export default function App() {
           <Route path="ai" element={<AiManagement />} />
           <Route path="staff" element={<Staff />} />
           <Route path="roles" element={<Roles />} />
+          <Route path="administrators" element={<Admins />} />
+          <Route path="audit" element={<Audit />} />
+          <Route path="monitoring" element={<Monitoring />} />
           <Route path="refunds" element={<Refunds />} />
           <Route path="pricing" element={<Pricing />} />
           <Route path="stations" element={<Stations />} />

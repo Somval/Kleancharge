@@ -12,8 +12,10 @@ export function Roles() {
   const [tab, setTab] = useState('All roles'), [rid, setRid] = useState(SUPER_ROLE), [draft, setDraft] = useState(null), [form, setForm] = useState(null), [who, setWho] = useState('')
   const role = A.roles.find((r) => r.id === rid) || A.roles[0], perms = draft?.id === role.id ? draft.p : role.permissions, dirty = draft && draft.id === role.id && JSON.stringify(draft.p) !== JSON.stringify(role.permissions)
   const users = (id) => A.staff.filter((m) => m.roleId === id)
-  const toggle = (k, a) => { if (role.system) return; const cur = perms[k] || [], has = cur.includes(a); let next = has ? cur.filter((x) => x !== a) : [...cur, a]
-    if (a === 'view' && has) next = []; if (a !== 'view' && !has && !next.includes('view')) next = ['view', ...next]; setDraft({ id: role.id, p: { ...perms, [k]: next } }) }
+  const toggle = (k, a) => {
+    if (role.system) return; const cur = perms[k] || [], has = cur.includes(a); let next = has ? cur.filter((x) => x !== a) : [...cur, a]
+    if (a === 'view' && has) next = []; if (a !== 'view' && !has && !next.includes('view')) next = ['view', ...next]; setDraft({ id: role.id, p: { ...perms, [k]: next } })
+  }
   const rowAll = (m) => { if (role.system) return; const full = m.actions.every((a) => (perms[m.key] || []).includes(a)); setDraft({ id: role.id, p: { ...perms, [m.key]: full ? [] : m.actions } }) }
   const edit = (id) => { setRid(id); setDraft(null); setTab('Assign permissions') }
   const staff = A.staff.find((m) => m.id === (who || A.staff[0]?.id)), srole = staff && A.roles.find((r) => r.id === staff.roleId)
@@ -37,13 +39,18 @@ export function Roles() {
         <div className="mini"><b>{staff.name}</b><span>{srole ? srole.name : 'No role assigned'}</span>{staff.status === 'Inactive' && <Pill s="Inactive" />}</div>
         {srole && staff.status === 'Active' ? MODULES.filter((m) => (srole.permissions[m.key] || []).length).map((m) => <div className="mini" key={m.key}><b>{m.label}</b><span>{srole.permissions[m.key].map((a) => ACTIONS[a]).join(', ')}</span></div>) : <p>{staff.status === 'Inactive' ? 'Inactive staff have no access.' : 'Without a role this person has no access.'}</p>}</> : <p>Add staff first, then check their access here.</p>}
       <h4 className="h4">Active staff without a role</h4>{A.staff.filter((m) => m.status === 'Active' && !m.roleId).map((m) => <div className="mini" key={m.id}><b>{m.name}</b><span>{m.department}</span></div>)}{!A.staff.some((m) => m.status === 'Active' && !m.roleId) && <p>Everyone active has a role.</p>}
-      {/* <p className="note">These rules take effect once administrators sign in with their own accounts (Administrator Management). Until then the portal has a single shared sign-in.</p> */}
+      {/* <p className="note">Administrators who sign in with their own account only see the areas their role allows. Inside an area, Create, Edit, Delete or Approve all allow changes. Finer per-action rules need the backend.</p> */}
       </section>}
     {tab === 'Permission settings' && <section className="panel"><h3>Permission settings</h3>
-      <div className="mini"><b>New roles start with view access<small>Otherwise a new role starts with no access</small></b><Toggle on={A.permSettings.newRoleView} onChange={(v) => A.setPermSettings({ newRoleView: v })} label="New roles start with view access" /></div>
-      <div className="mini"><b>Hide menu items a person cannot open<small>Otherwise they appear greyed out</small></b><Toggle on={A.permSettings.hideRestricted} onChange={(v) => A.setPermSettings({ hideRestricted: v })} label="Hide restricted menu items" /></div>
+      <div className="mini"><b>New roles start with view access
+        {/* <small>Otherwise a new role starts with no access</small> */}
+        </b><Toggle on={A.permSettings.newRoleView} onChange={(v) => A.setPermSettings({ newRoleView: v })} label="New roles start with view access" /></div>
+      <div className="mini">
+        <b>Hide menu items a person cannot open
+          {/* <small>Otherwise they appear greyed out</small> */}
+      </b><Toggle on={A.permSettings.hideRestricted} onChange={(v) => A.setPermSettings({ hideRestricted: v })} label="Hide restricted menu items" /></div>
       <label className="fl" style={{ maxWidth: 360 }}>Refund approval limit (₦, 0 for none)<input type="number" min="0" defaultValue={A.permSettings.refundLimit} onBlur={(e) => +e.target.value >= 0 && +e.target.value !== A.permSettings.refundLimit && A.setPermSettings({ refundLimit: +e.target.value })} /></label>
-      {/* <p className="note">Refunds above the limit can only be approved by roles with the Approve permission on Refunds. Rules are applied once administrators have their own sign-ins.</p> */}
+      {/* <p className="note">The refund limit is saved but not enforced yet. It needs the backend. The other two settings apply now.</p> */}
       </section>}
     {form && <Modal2 onClose={() => setForm(null)}><h3>{form.copy ? 'Duplicate role' : 'Create role'}</h3>
       <form className="form" onSubmit={(e) => { e.preventDefault(); if (form.copy) { A.saveRole({ name: form.name.trim(), description: form.description.trim(), permissions: form.copy }); setForm(null) } else create(e) }}>

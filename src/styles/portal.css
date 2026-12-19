@@ -1348,3 +1348,25 @@
   white-space: nowrap;
   color: var(--mut)
 }
+
+/* ---------- List rows (desktop): long previews are cut off with "…" instead of squeezing the name ---------- */
+.app .mini>b:first-child{flex:1 1 0;min-width:min(220px,40%)}
+.app .mini>span:not(:last-child){flex:0 1 auto;min-width:7.5rem;max-width:50%;overflow:hidden;text-overflow:ellipsis;text-align:left;white-space:nowrap;color:var(--mut)}
+
+/* ---------- List rows (phones/tablets): name on its own line, details and buttons wrap underneath ---------- */
+@media(max-width:700px){
+  .app .mini{flex-wrap:wrap;gap:.35rem 1rem;align-items:center}
+  .app .mini>b:first-child{flex:1 1 100%;min-width:0}
+  .app .mini>span:not(:last-child){flex:1 1 auto;min-width:0;max-width:100%}
+  .app .mini>.link,.app .mini>button{flex:none}
+  .app .mini.tpl>b:first-child{flex:1 1 100%}
+  .app .mini.tpl>.pv{flex:1 1 100%!important}
+  .app .mini.dept{grid-template-columns:minmax(0,1fr) auto auto}
+}
+
+/* ---------- Access list in side panels: area on the left, permissions as tags ---------- */
+.app .mini.acc{display:grid;grid-template-columns:minmax(110px,150px) minmax(0,1fr);align-items:start;gap:.5rem 1rem;padding:.75rem 0}
+.app .mini.acc>b{min-width:0;flex:none}
+.app .mini.acc .chips{display:flex;flex-wrap:wrap;gap:.35rem;max-width:none;overflow:visible;white-space:normal}
+.app .mini.acc .chips em{font-style:normal;font-size:.78rem;line-height:1;padding:.32rem .65rem;border-radius:999px;background:#e8eedb;color:var(--f5,#2d5a0f);border:1px solid #d4dec0}
+@media(max-width:480px){.app .mini.acc{grid-template-columns:1fr}}

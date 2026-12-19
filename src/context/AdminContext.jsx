@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { seed } from '../data/adminSeed.js'
 import { allPerms } from '../data/permissions.js'
+import { installErrorLog } from '../data/errorLog.js'
 import { STAGES, startOf, FEE, EMERGENCY_FEE } from './StoreContext.jsx'
 const Ctx = createContext(null)
 export const useAdmin = () => useContext(Ctx)
@@ -19,88 +20,97 @@ const fillHub = (h) => ({ ...h, address: h.address ?? '', area: h.area ?? h.name
 export const CONNECTORS = ['CCS2', 'Type 2', 'CHAdeMO', 'GB/T']
 const SPECS = [{ model: 'AC 22 kW', type: 'AC', powerKw: 22, connectors: ['Type 2'] }, { model: 'AC 22 kW', type: 'AC', powerKw: 22, connectors: ['Type 2'] }, { model: 'DC 50 kW', type: 'DC', powerKw: 50, connectors: ['CCS2', 'CHAdeMO'] }, { model: 'DC 50 kW', type: 'DC', powerKw: 50, connectors: ['CCS2', 'CHAdeMO'] }]
 const chargersFrom = (hubs) => hubs.flatMap((h) => [...Array(h.capacity || 0)].map((_, i) => ({ id: `${h.id}-c${i}`, hubId: h.id, code: `${(h.area || h.name).replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase()}-${String(i + 1).padStart(2, '0')}`, ...SPECS[i % 4], serial: '', status: 'Operational', enabled: true, lastSeen: Date.now(), maintenance: [] })))
-
+// a station's capacity is the number of enabled, operational charging points
 const withCap = (p, chargers) => ({ chargers, hubs: p.hubs.map((h) => ({ ...h, capacity: Math.max(1, chargers.filter((c) => c.hubId === h.id && c.enabled && c.status === 'Operational').length) })) })
-
+// Charging sessions. Energy delivered so far is estimated from charger power and elapsed time.
 export const progress = (s, now = Date.now()) => Math.round(Math.min(s.kwhRequested, (s.powerKw * (now - s.startedAt)) / 3.6e6) * 10) / 10
-const sessionsFrom = (bs, chargers, hubs) => {
-  const cnt = {}; return bs.filter((b) => ['Completed', 'In Service'].includes(b.status)).map((b, i) => {
-    const hub = hubs.find((h) => h.name === b.hub), cs = chargers.filter((c) => c.hubId === hub?.id), c = cs[(cnt[b.hub] = (cnt[b.hub] ?? -1) + 1) % (cs.length || 1)], kw = c?.powerKw || 22, st = +startOf(b)
-    const base = { id: 's' + i, bookingId: b.id, customerId: b.customerId, vehicle: b.vehicle, hub: b.hub, chargerCode: c?.code || '—', powerKw: kw, kwhRequested: b.kwh, reason: '' }
-    return b.status === 'Completed' ? { ...base, startedAt: st, endedAt: st + (b.kwh / kw) * 36e5, status: 'Completed', kwhDelivered: b.kwh, cost: b.coverage === 'pay' ? b.amount : 0 } : { ...base, startedAt: Date.now() - 20 * 6e4, endedAt: null, status: 'Active', kwhDelivered: 0, cost: 0 }
-  })
-}
-const newSession = (p, b) => {
-  const hub = p.hubs.find((h) => h.name === b.hub), cs = p.chargers.filter((c) => c.hubId === hub?.id && c.enabled && c.status === 'Operational'), n = p.sessions.filter((s) => s.status === 'Active' && s.hub === b.hub).length, c = cs[n % (cs.length || 1)]
-  return { id: 's' + Date.now(), bookingId: b.id, customerId: b.customerId, vehicle: b.vehicle, hub: b.hub, chargerCode: c?.code || '—', powerKw: c?.powerKw || 22, startedAt: Date.now(), endedAt: null, status: 'Active', kwhRequested: b.kwh, kwhDelivered: 0, cost: 0, reason: '' }
-}
+const sessionsFrom = (bs, chargers, hubs) => { const cnt = {}; return bs.filter((b) => ['Completed', 'In Service'].includes(b.status)).map((b, i) => { const hub = hubs.find((h) => h.name === b.hub), cs = chargers.filter((c) => c.hubId === hub?.id), c = cs[(cnt[b.hub] = (cnt[b.hub] ?? -1) + 1) % (cs.length || 1)], kw = c?.powerKw || 22, st = +startOf(b)
+  const base = { id: 's' + i, bookingId: b.id, customerId: b.customerId, vehicle: b.vehicle, hub: b.hub, chargerCode: c?.code || '—', powerKw: kw, kwhRequested: b.kwh, reason: '' }
+  return b.status === 'Completed' ? { ...base, startedAt: st, endedAt: st + (b.kwh / kw) * 36e5, status: 'Completed', kwhDelivered: b.kwh, cost: b.coverage === 'pay' ? b.amount : 0 } : { ...base, startedAt: Date.now() - 20 * 6e4, endedAt: null, status: 'Active', kwhDelivered: 0, cost: 0 } }) }
+const newSession = (p, b) => { const hub = p.hubs.find((h) => h.name === b.hub), cs = p.chargers.filter((c) => c.hubId === hub?.id && c.enabled && c.status === 'Operational'), n = p.sessions.filter((s) => s.status === 'Active' && s.hub === b.hub).length, c = cs[n % (cs.length || 1)]
+  return { id: 's' + Date.now(), bookingId: b.id, customerId: b.customerId, vehicle: b.vehicle, hub: b.hub, chargerCode: c?.code || '—', powerKw: c?.powerKw || 22, startedAt: Date.now(), endedAt: null, status: 'Active', kwhRequested: b.kwh, kwhDelivered: 0, cost: 0, reason: '' } }
 const finish = (s, b, status, rate, reason = '') => { const end = Date.now(), got = status === 'Completed' ? s.kwhRequested : progress(s, end); return { ...s, status, endedAt: end, kwhDelivered: got, reason, cost: b.coverage === 'plan' || status === 'Failed' ? 0 : status === 'Completed' ? b.amount : Math.round(got * rate) } }
-
+// Subscriptions: one per customer with a plan. Usage is worked out from their plan-covered bookings.
 const dIso = (off) => { const d = new Date(); d.setDate(d.getDate() + off); return d.toISOString().slice(0, 10) }
 const subsFrom = (cs) => cs.filter((c) => c.plan).map((c) => { const n = [...c.id].reduce((a, ch) => a + ch.charCodeAt(0), 0), left = (n * 7) % 25 + 3; return { id: 'sub-' + c.id, customerId: c.id, plan: c.plan, status: 'Active', startedAt: c.joined, periodStart: dIso(left - 30), renewsOn: dIso(left), autoRenew: true, history: [] } })
 const syncCust = (p, subs) => ({ subscriptions: subs, customers: p.customers.map((c) => { const s = subs.find((x) => x.customerId === c.id && x.status === 'Active'); return { ...c, plan: s ? s.plan : null } }) })
-
+// Payments. Card payments are simulated until a gateway is connected; bank transfers wait for admin confirmation.
 const mkPay = (f) => ({ id: 'pay' + Date.now() + Math.random().toString(36).slice(2, 5), ref: 'PAY-' + String(Date.now()).slice(-7), status: 'Successful', createdAt: Date.now(), gateway: 'Manual entry', gatewayRef: '', reconciled: false, note: '', ...f })
 const paymentsFrom = (bs) => bs.filter((b) => b.coverage === 'pay').map((b, i) => { const bank = i % 3 === 0, at = Math.min(Date.now() - 6e4 * (i + 1), +startOf(b) - 864e5); return { id: 'pay-' + b.id, ref: 'PAY-' + b.ref.slice(3), kind: 'Booking', bookingId: b.id, customerId: b.customerId, amount: b.amount, method: bank ? 'Bank Transfer' : 'Card', gateway: bank ? 'Bank transfer' : 'Paystack', gatewayRef: bank ? '' : 'PSK_' + b.ref.slice(3), status: 'Successful', createdAt: at, reconciled: at < Date.now() - 7 * 864e5, note: '' } })
-
+// Wallets: a balance is the sum of a customer's wallet transactions.
 export const balOf = (txs, id) => txs.filter((t) => t.customerId === id).reduce((s, t) => s + (t.direction === 'credit' ? t.amount : -t.amount), 0)
-
+// Refunds keep a dated history. Seeded refunds are dated to their booking because no request time was recorded.
 const fillRefund = (r, bs) => { const b = bs.find((x) => x.id === r.bookingId), at = r.createdAt ?? (b ? +startOf(b) : Date.now()); return { ...r, createdAt: at, history: r.history ?? [{ at, event: 'Requested' }, ...(r.status === 'Pending' ? [] : [{ at, event: r.status, note: r.note }])] } }
-
+// Pricing. Time-based and location-based tariffs adjust the per-kWh rate, a promo code discounts the energy cost,
+// and additional charges are added last. Subscribers are not charged these fees.
 export const quote = (s, o) => {
   const at = o.service === 'emergency' ? new Date() : o.date && o.slot ? startOf(o) : null, hr = at ? at.getHours() + at.getMinutes() / 60 : 0
   const hit = (t) => (t.kind === 'Time-based' ? !!at && t.days.includes(at.getDay()) && (t.from === t.to || (t.from < t.to ? hr >= t.from && hr < t.to : hr >= t.from || hr < t.to)) : t.kind === 'Location-based' ? t.hubs.includes(o.hub) : false)
   let rate = s.rate; s.tariffs.filter((t) => t.active && hit(t)).forEach((t) => { rate = t.adjust === 'percent' ? rate * (1 + t.value / 100) : rate + t.value })
   rate = Math.max(0, Math.round(rate)); const energy = rate * o.kwh, lines = [{ label: `Energy (${o.kwh} kWh at ₦${rate.toLocaleString('en-NG')}/kWh)`, amount: energy }]
   let discount = 0, promo = ''; const code = (o.code || '').trim().toUpperCase()
-  if (code) {
-    const p = s.tariffs.find((t) => t.kind === 'Promotional' && t.code === code), day = new Date().toISOString().slice(0, 10)
+  if (code) { const p = s.tariffs.find((t) => t.kind === 'Promotional' && t.code === code), day = new Date().toISOString().slice(0, 10)
     if (!p || !p.active) promo = 'That code is not valid.'; else if (p.start && day < p.start) promo = 'That code is not active yet.'; else if (p.end && day > p.end) promo = 'That code has expired.'; else if (o.kwh < p.minKwh) promo = `That code needs at least ${p.minKwh} kWh.`
-    else { discount = p.adjust === 'percent' ? Math.round((energy * p.value) / 100) : Math.min(p.value, energy); lines.push({ label: `Promo ${code}`, amount: -discount }); promo = 'Code applied.' }
-  }
+    else { discount = p.adjust === 'percent' ? Math.round((energy * p.value) / 100) : Math.min(p.value, energy); lines.push({ label: `Promo ${code}`, amount: -discount }); promo = 'Code applied.' } }
   s.charges.filter((c) => c.active && (c.appliesTo === 'all' || c.appliesTo === o.service)).forEach((c) => lines.push({ label: c.name, amount: c.amount }))
   return { lines, rate, promo, total: Math.max(0, lines.reduce((t, l) => t + l.amount, 0)) }
 }
-
+// Notifications are recorded but not delivered until push, email and SMS services are connected.
 const seedTemplates = [
   { id: 'tpl-confirmed', name: 'Booking confirmed', channel: 'SMS', subject: '', body: 'Hi {{name}}, your KleanCharge booking is confirmed. We will message you when your driver is on the way.' },
   { id: 'tpl-ontheway', name: 'Driver on the way', channel: 'Push', subject: '', body: 'Hi {{name}}, your KleanCharge driver is on the way.' },
   { id: 'tpl-payment', name: 'Payment received', channel: 'Email', subject: 'We received your payment', body: 'Hi {{name}},\n\nThank you. We have received your payment.\n\nKleanCharge' },
   { id: 'tpl-renewal', name: 'Subscription renewal reminder', channel: 'Email', subject: 'Your {{plan}} plan renews soon', body: 'Hi {{name}},\n\nYour {{plan}} plan renews soon. Open the app to review it.\n\nKleanCharge' },
 ]
-
+// Customer support: tickets with a message thread. Replies are also recorded as emails (delivery simulated).
 const seedCanned = [
   { id: 'cr-hello', title: 'Acknowledge a request', text: 'Hi {{name}}, thank you for contacting KleanCharge. We have your request and are looking into it.' },
   { id: 'cr-ref', title: 'Ask for booking reference', text: 'Hi {{name}}, could you please send us your booking reference so we can check this for you?' },
   { id: 'cr-refund', title: 'Refund under review', text: 'Hi {{name}}, your refund request is being reviewed. We will update you as soon as it is decided.' },
   { id: 'cr-done', title: 'Issue resolved', text: 'Hi {{name}}, we have resolved this. Please reply if anything is still wrong.' },
 ]
-
+// AI settings. Insights, monitoring and recommendations are rule-based and computed from the data. No language model is connected yet.
 const seedAi = { features: { support: true, chat: true, insights: true, reports: true, monitoring: true, recs: true }, name: 'KleanCharge Assistant', tone: 'Friendly', greeting: 'Hi! How can we help with your charging today?', escalate: 'refund, complaint, accident, fire, injured, angry, lawyer', largeX: 3, failCount: 3, dupMinutes: 10, bigAdjust: 50000, provider: 'Anthropic Claude' }
 const seedKb = [
   { id: 'kb-book', q: 'How do I book a charge?', keywords: 'book, order, schedule, charge, how', answer: 'Choose On-Demand, pick your station, date and time, then pay. Your driver will come to you.' },
   { id: 'kb-emergency', q: 'My battery is flat and I am stranded', keywords: 'stranded, flat, emergency, battery, dead, help', answer: 'Choose Emergency, share your location and pay. We dispatch the nearest driver straight away.' },
   { id: 'kb-pay', q: 'How can I pay?', keywords: 'pay, payment, card, transfer, wallet', answer: 'You can pay by card or bank transfer. Bank transfers are confirmed once we receive them.' },
 ]
-
+// Staff and departments. Each staff member keeps a dated activity log.
 const seedDepartments = [{ name: 'Operations', head: '', description: 'Drivers, dispatch and field work' }, { name: 'Customer Support', head: '', description: 'Tickets, complaints and disputes' }, { name: 'Finance', head: '', description: 'Payments, refunds and reconciliation' }, { name: 'Management', head: '', description: '' }]
-
+// Roles. The Super Administrator role is built in and always has full access. Rules are enforced once administrators have their own sign-ins.
 export const SUPER_ROLE = 'role-super'
-const withSettings = (x) => ({ ...x, roles: (x.roles || []).some((r) => r.id === SUPER_ROLE) ? x.roles.map((r) => (r.id === SUPER_ROLE ? { ...r, permissions: allPerms() } : r)) : [{ id: SUPER_ROLE, name: 'Super Administrator', description: 'Full access to everything', system: true, permissions: allPerms() }, ...(x.roles || [])], permSettings: { newRoleView: true, refundLimit: 0, hideRestricted: true, ...(x.permSettings || {}) }, staff: x.staff || [], departments: x.departments || seedDepartments, ai: { ...seedAi, ...(x.ai || {}), features: { ...seedAi.features, ...(x.ai?.features || {}) } }, kb: x.kb || seedKb, aiReviewed: x.aiReviewed || {}, disputes: x.disputes || [], tickets: x.tickets || [], ticketCategories: x.ticketCategories || ['Booking', 'Payment', 'Charging session', 'Subscription', 'Account', 'Other'], cannedResponses: x.cannedResponses || seedCanned, agents: x.agents || [], notifications: x.notifications || [], templates: x.templates || seedTemplates, tariffs: x.tariffs || [], charges: x.charges || [{ id: 'ch-service', name: 'Service fee', amount: FEE, appliesTo: 'all', active: true }, { id: 'ch-emergency', name: 'Emergency priority fee', amount: x.emergencyFee ?? EMERGENCY_FEE, appliesTo: 'emergency', active: true }], refunds: (x.refunds || []).map((r) => fillRefund(r, x.bookings || [])), walletTx: x.walletTx || [], payments: x.payments || paymentsFrom(x.bookings || []), paymentMethods: x.paymentMethods || [{ name: 'Card', enabled: true }, { name: 'Bank Transfer', enabled: true }, { name: 'Wallet', enabled: false }], gateway: x.gateway || { default: 'Paystack', Paystack: { enabled: true, mode: 'Test' }, Flutterwave: { enabled: false, mode: 'Test' } }, subscriptions: x.subscriptions || subsFrom(x.customers || []), incidents: x.incidents || [], drivers: (x.drivers || []).map((d) => ({ ...d, status: d.status ?? 'Active', verified: d.verified ?? true })), sessions: x.sessions || sessionsFrom(x.bookings || [], x.chargers || chargersFrom((x.hubs || []).map(fillHub)), (x.hubs || []).map(fillHub)), chargers: x.chargers || chargersFrom((x.hubs || []).map(fillHub)), hubs: (x.hubs || []).map(fillHub), vehicles: x.vehicles || vehiclesFrom(x.bookings), vehicleCategories: x.vehicleCategories || DEFAULT_CATEGORIES, customers: (x.customers || []).map((c) => ({ ...c, verified: c.verified ?? !guestOrSeedUnverified(c) })), audit: (x.audit || []).map((a) => (a.msg === OLD_MSG ? { ...a, msg: 'Admin console set up' } : a)), settings: { ...DEFAULT_SETTINGS, ...x.settings, notify: { ...DEFAULT_SETTINGS.notify, ...(x.settings && x.settings.notify) } } })
+// Administrator accounts. The owner (from Settings) is always a Super Administrator. Sign-in is demo-grade: passwords live in this browser.
+let GUARD = null
+export const setGuard = (g) => { GUARD = g }
+const withSettings = (x) => ({ ...x, monitor: { apiUrl: '', auto: false, checks: [], ...(x.monitor || {}) }, sysDismissed: x.sysDismissed || {}, secReviewed: x.secReviewed || {}, admins: x.admins || [], loginLog: x.loginLog || [], roles: (x.roles || []).some((r) => r.id === SUPER_ROLE) ? x.roles.map((r) => (r.id === SUPER_ROLE ? { ...r, permissions: allPerms() } : r)) : [{ id: SUPER_ROLE, name: 'Super Administrator', description: 'Full access to everything', system: true, permissions: allPerms() }, ...(x.roles || [])], permSettings: { newRoleView: true, refundLimit: 0, hideRestricted: true, ...(x.permSettings || {}) }, staff: x.staff || [], departments: x.departments || seedDepartments, ai: { ...seedAi, ...(x.ai || {}), features: { ...seedAi.features, ...(x.ai?.features || {}) } }, kb: x.kb || seedKb, aiReviewed: x.aiReviewed || {}, disputes: x.disputes || [], tickets: x.tickets || [], ticketCategories: x.ticketCategories || ['Booking', 'Payment', 'Charging session', 'Subscription', 'Account', 'Other'], cannedResponses: x.cannedResponses || seedCanned, agents: x.agents || [], notifications: x.notifications || [], templates: x.templates || seedTemplates, tariffs: x.tariffs || [], charges: x.charges || [{ id: 'ch-service', name: 'Service fee', amount: FEE, appliesTo: 'all', active: true }, { id: 'ch-emergency', name: 'Emergency priority fee', amount: x.emergencyFee ?? EMERGENCY_FEE, appliesTo: 'emergency', active: true }], refunds: (x.refunds || []).map((r) => fillRefund(r, x.bookings || [])), walletTx: x.walletTx || [], payments: x.payments || paymentsFrom(x.bookings || []), paymentMethods: x.paymentMethods || [{ name: 'Card', enabled: true }, { name: 'Bank Transfer', enabled: true }, { name: 'Wallet', enabled: false }], gateway: x.gateway || { default: 'Paystack', Paystack: { enabled: true, mode: 'Test' }, Flutterwave: { enabled: false, mode: 'Test' } }, subscriptions: x.subscriptions || subsFrom(x.customers || []), incidents: x.incidents || [], drivers: (x.drivers || []).map((d) => ({ ...d, status: d.status ?? 'Active', verified: d.verified ?? true })), sessions: x.sessions || sessionsFrom(x.bookings || [], x.chargers || chargersFrom((x.hubs || []).map(fillHub)), (x.hubs || []).map(fillHub)), chargers: x.chargers || chargersFrom((x.hubs || []).map(fillHub)), hubs: (x.hubs || []).map(fillHub), vehicles: x.vehicles || vehiclesFrom(x.bookings), vehicleCategories: x.vehicleCategories || DEFAULT_CATEGORIES, customers: (x.customers || []).map((c) => ({ ...c, verified: c.verified ?? !guestOrSeedUnverified(c) })), audit: (x.audit || []).map((a) => (a.msg === OLD_MSG ? { ...a, msg: 'Admin console set up' } : a)), settings: { ...DEFAULT_SETTINGS, ...x.settings, notify: { ...DEFAULT_SETTINGS.notify, ...(x.settings && x.settings.notify) } } })
 
 export function AdminProvider({ children }) {
-  const [s, set] = useState(() => { try { const x = JSON.parse(localStorage.getItem(KEY)); if (x) return withSettings(x) } catch { } return withSettings({ ...seed(), authed: false }) })
+  const [s, set] = useState(() => { try { const x = JSON.parse(localStorage.getItem(KEY)); if (x) return withSettings(x) } catch {} return withSettings({ ...seed(), authed: false }) })
+  useEffect(() => { installErrorLog() }, [])
   useEffect(() => {
-    try { localStorage.setItem(KEY, JSON.stringify(s)); localStorage.setItem('kc-announcements', JSON.stringify(s.announcements.filter((a) => a.published))) } catch { }
+    try { localStorage.setItem(KEY, JSON.stringify(s)); localStorage.setItem('kc-announcements', JSON.stringify(s.announcements.filter((a) => a.published))) } catch {}
   }, [s])
-  const up = (fn, msg) => set((p) => { const n = { ...p, ...fn(p) }; return msg ? { ...n, audit: [{ t: Date.now(), msg }, ...p.audit].slice(0, 30) } : n })
+  const up = (fn, msg) => { if (GUARD && !GUARD.write) { window.dispatchEvent(new Event('kc-denied')); return } set((p) => { const n = { ...p, ...fn(p) }; return msg ? { ...n, audit: [{ t: Date.now(), msg, by: GUARD?.actor || '' }, ...p.audit].slice(0, 500) } : n }) }
+  const meId = s.authed ? s.adminId || 'owner' : ''
+  const me = meId === 'owner' ? { id: 'owner', name: s.settings.name, email: s.settings.email, roleId: SUPER_ROLE, owner: true } : s.admins.find((x) => x.id === meId && x.status === 'Active')
+  const perms = (me && s.roles.find((r) => r.id === me.roleId)?.permissions) || {}
   const mapB = (id, f) => (p) => ({ bookings: p.bookings.map((b) => (b.id === id ? { ...b, ...f(b) } : b)) })
   const cust = (p, id) => p.customers.find((c) => c.id === id)?.name
   const api = {
     ...s,
-    login: (e, pw) => (e.trim().toLowerCase() === s.settings.email.toLowerCase() && pw === s.settings.password ? (up(() => ({ authed: true })), true) : false),
-    logout: () => up(() => ({ authed: false })),
-   
+    me, perms, can: (m, a = 'view') => !!perms[m]?.includes(a), canWrite: (m) => ['create', 'edit', 'delete', 'approve'].some((a) => perms[m]?.includes(a)),
+    login: (e, pw) => {
+      const em = e.trim().toLowerCase(), t = Date.now(); let who = null, why = 'Wrong email or password'
+      if (em === s.settings.email.toLowerCase() && pw === s.settings.password) who = { id: 'owner', name: s.settings.name }
+      else { const a = s.admins.find((x) => x.email.toLowerCase() === em && x.password === pw); if (a) { if (a.status === 'Active') who = { id: a.id, name: a.name }; else why = 'Account suspended' } }
+      set((p) => ({ ...p, ...(who ? { authed: true, adminId: who.id, admins: p.admins.map((x) => (x.id === who.id ? { ...x, lastLogin: t, logins: (x.logins || 0) + 1 } : x)) } : {}), loginLog: [{ at: t, email: em, ok: !!who, adminId: who?.id || '', name: who?.name || '', reason: who ? '' : why }, ...(p.loginLog || [])].slice(0, 300) }))
+      return !!who
+    },
+    logout: () => set((p) => ({ ...p, authed: false, adminId: '' })),
+    addAdmin: (a) => up((p) => { const at = Date.now(); return { admins: [{ id: 'ad' + at, status: 'Active', createdAt: at, lastLogin: null, logins: 0, ...a, activity: [{ at, event: 'Account created', note: p.roles.find((r) => r.id === a.roleId)?.name }] }, ...p.admins] } }, 'Administrator added'),
+    updateAdmin: (id, patch, event, note = '') => up((p) => ({ admins: p.admins.map((x) => (x.id === id ? { ...x, ...patch, activity: event ? [...x.activity, { at: Date.now(), event, note }] : x.activity } : x)) }), event ? 'Administrator: ' + event.toLowerCase() : undefined),
+    // one-time order: no account or subscription needed
     addOrder: (o) => {
       const t = Date.now(), customerId = 'g' + t
       const booking = { id: 'o' + t, ref: 'KC-' + String(t).slice(-6), customerId, vehicle: `${o.vehicle} · ${o.plate}`, hub: o.hub, address: o.address, date: o.date, slot: o.slot, kwh: o.kwh, amount: o.amount, method: o.method, service: o.service, coverage: 'pay', status: 'Confirmed', driverId: null }
@@ -119,7 +129,7 @@ export function AdminProvider({ children }) {
       const sessions = next === 'In Service' ? [newSession(p, b), ...p.sessions] : next === 'Completed' ? p.sessions.map((s) => (s.bookingId === id && s.status === 'Active' ? finish(s, b, 'Completed', p.rate) : s)) : p.sessions
       return { ...mapB(id, () => ({ status: next }))(p), sessions }
     }, 'Booking status advanced'),
-    
+    // interrupted or failed sessions send the booking back to the driver to resume
     endSession: (id, status, reason) => up((p) => { const s = p.sessions.find((x) => x.id === id), b = p.bookings.find((x) => x.id === s.bookingId); return { ...mapB(b.id, () => ({ status: 'Assigned' }))(p), sessions: p.sessions.map((x) => (x.id === id ? finish(x, b, status, p.rate, reason) : x)) } }, 'Charging session ' + status.toLowerCase()),
     cancel: (id, reason) => up((p) => {
       const b = p.bookings.find((x) => x.id === id)
@@ -191,12 +201,10 @@ export function AdminProvider({ children }) {
     deleteTemplate: (id) => up((p) => ({ templates: p.templates.filter((x) => x.id !== id) }), 'Template deleted'),
     addTicket: (t) => up((p) => { const at = Date.now(); return { tickets: [{ id: 'tk' + at, ref: 'TKT-' + (1001 + p.tickets.length), createdAt: at, updatedAt: at, status: 'Open', assignee: '', resolvedAt: null, ...t, messages: [{ from: 'Customer', at, text: t.description }] }, ...p.tickets] } }, 'Support ticket created'),
     setTicket: (id, patch, msg) => up((p) => ({ tickets: p.tickets.map((x) => (x.id === id ? { ...x, ...patch, updatedAt: Date.now() } : x)) }), msg),
-    replyTicket: (id, text, by) => up((p) => {
-      const at = Date.now(), t = p.tickets.find((x) => x.id === id), c = p.customers.find((x) => x.id === t.customerId)
+    replyTicket: (id, text, by) => up((p) => { const at = Date.now(), t = p.tickets.find((x) => x.id === id), c = p.customers.find((x) => x.id === t.customerId)
       const out = { tickets: p.tickets.map((x) => (x.id === id ? { ...x, status: 'Pending', resolvedAt: null, updatedAt: at, messages: [...x.messages, { from: 'Support', by, at, text }] } : x)) }
       if (c?.email) out.notifications = [{ id: 'n' + at, createdAt: at, channel: 'Email', audience: 'One customer', subject: 'Re: ' + t.subject, body: text, recipientIds: [c.id], skipped: 0, templateId: '' }, ...p.notifications]
-      return out
-    }, 'Support reply sent'),
+      return out }, 'Support reply sent'),
     customerReply: (id, text) => up((p) => ({ tickets: p.tickets.map((x) => (x.id === id ? { ...x, status: 'Open', resolvedAt: null, updatedAt: Date.now(), messages: [...x.messages, { from: 'Customer', at: Date.now(), text }] } : x)) }), 'Customer reply logged'),
     saveCanned: (r) => up((p) => ({ cannedResponses: r.id ? p.cannedResponses.map((x) => (x.id === r.id ? r : x)) : [...p.cannedResponses, { ...r, id: 'cr' + Date.now() }] }), 'Support response saved'),
     deleteCanned: (id) => up((p) => ({ cannedResponses: p.cannedResponses.filter((x) => x.id !== id) }), 'Support response deleted'),
@@ -211,8 +219,7 @@ export function AdminProvider({ children }) {
       out.disputes = p.disputes.map((x) => (x.id === id ? { ...x, status: 'Resolved', outcome: r.outcome, resolution: r.note, remedy: money ? r.remedy : 'None', remedyAmount: money ? r.amount : 0, resolvedAt: at, history: [...x.history, { at, event: 'Resolved', note: `${r.outcome}${money ? did : ''}: ${r.note}` }] } : x))
       if (money && r.remedy === 'Refund request') out.refunds = [{ id: 'r' + at, bookingId: d.bookingId || '', customerId: d.customerId, amount: r.amount, bank: '', acct: '', holder: '', reason: 'Dispute ' + d.ref, status: 'Pending', note: 'Created from dispute ' + d.ref, createdAt: at, history: [{ at, event: 'Requested', note: 'From dispute ' + d.ref }] }, ...p.refunds]
       if (money && r.remedy === 'Wallet credit') out.walletTx = [{ id: 'wt' + at, ref: 'WLT-' + String(at).slice(-7), createdAt: at, customerId: d.customerId, kind: 'Adjustment', direction: 'credit', amount: r.amount, reason: 'Goodwill credit', note: 'Dispute ' + d.ref, balanceAfter: balOf(p.walletTx, d.customerId) + r.amount }, ...p.walletTx]
-      return out
-    }, 'Dispute resolved'),
+      return out }, 'Dispute resolved'),
     setAi: (patch, msg = 'AI settings changed') => up((p) => ({ ai: { ...p.ai, ...patch } }), msg),
     saveKb: (k) => up((p) => ({ kb: k.id ? p.kb.map((x) => (x.id === k.id ? k : x)) : [...p.kb, { ...k, id: 'kb' + Date.now() }] }), 'Assistant answer saved'),
     deleteKb: (id) => up((p) => ({ kb: p.kb.filter((x) => x.id !== id) }), 'Assistant answer deleted'),
@@ -224,6 +231,10 @@ export function AdminProvider({ children }) {
     saveRole: (r) => up((p) => ({ roles: r.id ? p.roles.map((x) => (x.id === r.id && !x.system ? { ...x, ...r } : x)) : [...p.roles, { ...r, id: 'role' + Date.now(), system: false }] }), `Role ${r.name} saved`),
     deleteRole: (id) => up((p) => ({ roles: p.roles.filter((x) => x.id !== id || x.system), staff: p.staff.map((m) => (m.roleId === id ? { ...m, roleId: '' } : m)) }), 'Role deleted'),
     setPermSettings: (patch) => up((p) => ({ permSettings: { ...p.permSettings, ...patch } }), 'Permission settings changed'),
+    setSecFlag: (id, status) => up((p) => { const m = { ...p.secReviewed }; if (status) m[id] = status; else delete m[id]; return { secReviewed: m } }),
+    setMonitor: (patch, msg = 'Monitoring settings changed') => up((p) => ({ monitor: { ...p.monitor, ...patch } }), msg),
+    addApiCheck: (c) => set((p) => ({ ...p, monitor: { ...p.monitor, checks: [c, ...p.monitor.checks].slice(0, 50) } })),
+    dismissSys: (id, on = true) => up((p) => { const m = { ...p.sysDismissed }; if (on) m[id] = true; else delete m[id]; return { sysDismissed: m } }),
     setHub: (id, patch) => up((p) => ({ hubs: p.hubs.map((h) => (h.id === id ? { ...h, ...patch } : h)) }), 'Hub updated'),
     setPlan: (name, patch) => up((p) => ({ plans: p.plans.map((x) => (x.name === name ? { ...x, ...patch } : x)) }), `Plan ${name} updated`),
     setEmergencyFee: (emergencyFee) => up(() => ({ emergencyFee }), 'Emergency call-out fee updated'),
